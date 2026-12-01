@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Măm Măm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, ấm, như quán ăn vỉa hè quen thuộc — mỗi món là một người bạn
+   IDEA: một quán ăn nhỏ: tường gạch men, bàn gỗ, ghế nhựa đỏ, bảng menu treo
+   PICTURE: cảnh bàn ăn chibi — cậu và "bạn món ăn" ngồi cùng nhau, chụp được ảnh
+   COLOUR and TYPE: đỏ ghế nhựa làm chủ đạo, trắng gạch men, xanh dương ghế nhựa làm điểm nhấn; Baloo 2 + Be Vietnam Pro
+   LAYOUT: dải đỏ trên cùng với tab; bàn ăn lớn bên trái, bảng gọi món bên phải; dưới 900px xếp chồng */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f3,#16141c);--card:light-dark(#ffffff,#221f2b);--ink:light-dark(#2b1d1f,#f6ece6);--mut:light-dark(#7a6466,#b7a8ac);
+--red:#e63946;--redd:light-dark(#c62f3b,#ff5a66);--blue:#2667ff;--line:light-dark(#f0dcd2,#3a3445);--soft:light-dark(#fff0e8,#2a2532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 0}
+.tophead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.tophead h1{font-size:clamp(34px,5vw,48px);font-weight:800}
+.tophead p{margin:0;opacity:.9;font-size:15px}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:40px;padding:4px 6px 4px 4px}
+.me svg{width:48px;height:48px;background:#fff3ee;border-radius:50%}
+.me b{font-size:15px;display:block;line-height:1.2}.me small{opacity:.85}
+.btn{border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:700;background:var(--soft);color:var(--ink)}
+.btn.pri{background:var(--red);color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;border:2px solid currentColor}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.me .btn{min-height:40px;background:#fff;color:var(--red);padding:6px 12px;font-size:14px}
+nav{display:flex;gap:6px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:#fff;font-weight:700;padding:10px 16px;border-radius:14px 14px 0 0;min-height:44px;white-space:nowrap;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--redd);opacity:1}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 48px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.card h2{font-size:26px;margin-bottom:10px}.card h3{font-size:20px;margin:14px 0 8px}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--ink);background:#fdf3ea}
+.stage svg{display:block;width:100%;height:auto}
+.daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.daybar h2{font-size:28px;margin-right:auto}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.snap{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}
+.snap .btn{box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:800 120px "Baloo 2",sans-serif;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25);pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:10px}
+.pick button{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:6px 4px 8px;font-size:13px;font-weight:600;line-height:1.2;position:relative}
+.pick button svg{width:62px;height:62px;display:block;margin:auto}
+.pick button[aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe3e5,#3a2228)}
+.pick button[aria-pressed=true]::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;line-height:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+input[type=text],input[type=number],input[type=date],textarea{font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
+.meals{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.meals li{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:16px;padding:8px 10px;background:var(--card)}
+.meals li.cur{border-color:var(--blue)}
+.meals li .faces{display:flex}.meals li .faces svg{width:40px;height:40px;margin-right:-8px;background:var(--soft);border-radius:50%;border:2px solid var(--card)}
+.meals li .tx{flex:1;cursor:pointer;background:none;border:0;text-align:left;padding:4px;min-height:44px}
+.meals li .tx b{display:block}.meals li .tx small{color:var(--mut)}
+.x{border:0;background:transparent;width:44px;height:44px;border-radius:50%;font-size:20px;color:var(--mut)}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;padding-top:10px;border-top:2px dashed var(--line)}
+.note{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:16px;border:2px dashed var(--line);border-radius:16px}
+.fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.fcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
+.fcard svg{width:96px;height:120px}
+.fcard h3{font-size:21px;margin:0}
+.fcard p{margin:4px 0;font-size:14px}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin:2px 4px 0 0;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--soft);border-radius:16px;padding:10px 12px}
+.stats b{display:block;font:800 clamp(22px,3vw,30px) "Baloo 2",sans-serif;white-space:nowrap}
+.stats small{color:var(--mut);font-size:13px}
+.evo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.evo svg{width:100%;max-width:170px;height:auto;background:var(--soft);border-radius:18px}
+.wl{list-style:none;padding:0;margin:8px 0 0;max-height:280px;overflow:auto}
+.wl li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}
+.wl span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pol{background:#fff;color:#2b1d1f;padding:10px 10px 6px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);transform:rotate(var(--r));border:0;text-align:left;width:100%}
+.pol svg{width:100%;height:auto;display:block;border-radius:3px}
+.pol .cap{display:flex;justify-content:space-between;align-items:center;font:600 18px "Baloo 2",sans-serif;padding:6px 2px 0}
+.modal{position:fixed;inset:0;background:rgba(20,10,14,.55);display:none;place-items:center;padding:16px;z-index:20}
+.modal.on{display:grid}
+.sheet{background:var(--card);color:var(--ink);border-radius:24px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px}
+@media(max-width:700px){.setup{grid-template-columns:minmax(0,1fr)}.setup .prev{order:-1}}
+.prev{background:var(--soft);border-radius:22px;display:grid;place-items:center;padding:10px;position:relative;min-height:280px}
+.prev svg{width:100%;max-width:230px;height:auto}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
+.pot{position:absolute;inset:0;display:none;place-items:center;background:var(--soft);border-radius:22px;text-align:center;font-weight:700}
+.pot.on{display:grid}
+.pot svg{width:120px}
+.pot .st path{animation:steam 1s ease-in-out infinite}
+@keyframes steam{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-8px);opacity:1}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:16px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 24px)}
+.toast.on{display:flex}
+.toast button{background:transparent;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:40px}
+.photo img{width:100%;border-radius:12px;display:block}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+.steam{animation:steam 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.steam,.pot .st path,.flash.go{animation:none}}
+@media(max-width:600px){.daybar h2{flex:1 0 100%}.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.snap .btn{padding:6px 12px;min-height:40px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="tophead">
+    <div><h1>Măm Măm</h1><p>Nhật ký ăn uống — mỗi món là một người bạn ngồi cùng bàn</p></div>
+    <div class="me" id="me"></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-v="today" aria-selected="true">Bàn ăn hôm nay</button>
+    <button role="tab" data-v="weight" aria-selected="false">Cân nặng</button>
+    <button role="tab" data-v="friends" aria-selected="false">Hội bạn ăn</button>
+    <button role="tab" data-v="album" aria-selected="false">Album ảnh</button>
+  </nav>
+</header>
+<main>
+  <section class="view on" id="v-today">
+    <div class="daybar">
+      <h2 id="dayT">Hôm nay</h2>
+      <button class="ib" id="prevD" aria-label="Ngày trước">‹</button>
+      <input type="date" id="dayIn" style="width:auto">
+      <button class="ib" id="nextD" aria-label="Ngày sau">›</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="stage" id="stage"><div id="scene"></div><div class="flash" id="flash"></div><div class="count" id="count"></div>
+          </div>
+        <div class="row" style="margin-top:10px;align-items:center"><p class="note" id="sceneNote" style="flex:1;margin:0"></p><button class="btn blue" id="snapB">Chụp ảnh cùng nhau</button></div>
+        <h3 style="font-size:22px;margin:16px 0 8px">Các bữa trong ngày</h3>
+        <ul class="meals" id="mealList"></ul>
+        <div class="tot"><span>Tổng năng lượng trong ngày</span><span id="kTot">0 kcal</span></div>
+        <p class="note">Số kcal là ước lượng cho một phần ăn thông thường, chỉ để tham khảo.</p>
+      </div>
+      <div class="card">
+        <h2>Dọn bàn cho bữa mới</h2>
+        <div class="seg" id="mealType"></div>
+        <h3>Mời ai ngồi cùng? <small class="note">(tối đa 3 món)</small></h3>
+        <input type="search" id="q" placeholder="Tìm món: ức gà, pizza, phở…" aria-label="Tìm món" style="margin-top:8px;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%">
+        <div class="pick" id="pick"></div>
+        <details style="margin-top:10px"><summary>Món của cậu chưa có? Tạo bạn mới</summary>
+          <div class="row">
+            <label class="f" style="flex:2 1 160px">Tên món<input type="text" id="cName" maxlength="30" placeholder="Ví dụ: Hủ tiếu Nam Vang"></label>
+            <label class="f" style="flex:1 1 90px">kcal (tuỳ chọn)<input type="number" id="cKcal" min="0" max="3000" placeholder="400"></label>
+            <button class="btn" id="cAdd">Tạo bạn</button>
+          </div>
+        </details>
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="serve" style="flex:1" disabled>Dọn bàn</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-weight">
+    <div class="grid">
+      <div class="card">
+        <h2>Đường cân nặng</h2>
+        <div class="stats" id="wStats"></div>
+        <div class="fig"><svg id="wchart"></svg></div>
+      </div>
+      <div class="card">
+        <h2>Ghi cân hôm nay</h2>
+        <div class="row">
+          <label class="f" style="flex:1 1 140px">Ngày<input type="date" id="wD"></label>
+          <label class="f" style="flex:1 1 100px">Cân nặng (kg)<input type="number" id="wK" step="0.1" min="20" max="300"></label>
+          <button class="btn pri" id="wSave">Lưu</button>
+        </div>
+        <h3>Nhân vật của cậu thay đổi thế nào</h3>
+        <div class="evo" id="evo"></div>
+        <h3>Lịch sử</h3>
+        <ul class="wl" id="wList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-friends">
+    <p style="margin-top:0">Ăn cùng ai càng nhiều thì càng thân. Bấm “Mời ngồi cùng” để đưa bạn ấy vào bàn ăn tiếp theo.</p>
+    <div class="fr" id="fr"></div>
+  </section>
+
+  <section class="view" id="v-album">
+    <p style="margin-top:0">Ảnh chụp ở bàn ăn. Bấm vào ảnh để xem to và tải về.</p>
+    <div class="album" id="album"></div>
+    <details style="margin-top:28px"><summary>Sao lưu dữ liệu</summary>
+      <p class="note" id="sync">Đang kết nối…</p>
+      <div class="row"><button class="btn" id="cp">Sao chép dữ liệu</button><button class="btn" id="imp">Nhập dữ liệu đã dán</button></div>
+      <textarea id="impT" placeholder="Dán dữ liệu đã sao lưu vào đây rồi bấm Nhập" style="margin-top:8px"></textarea>
+    </details>
+  </section>
+</main>
+
+<div class="modal" id="mSetup"><div class="sheet">
+  <h2 style="font-size:32px">Tạo nhân vật của cậu</h2>
+  <p class="note" style="margin-top:4px">Nhập chiều cao, cân nặng rồi chọn kiểu dáng — bếp sẽ “nấu” ra một nhân vật chibi hợp với cậu. Khi cân nặng thay đổi, nhân vật cũng tròn lên hoặc thon đi.</p>
+  <div class="setup">
+    <div>
+      <div class="row">
+        <label class="f" style="flex:2 1 160px">Tên gọi<input type="text" id="sN" maxlength="20" placeholder="Thảo"></label>
+        <label class="f" style="flex:1 1 90px">Chiều cao (cm)<input type="number" id="sH" min="100" max="220" value="158"></label>
+        <label class="f" style="flex:1 1 90px">Cân nặng (kg)<input type="number" id="sW" step="0.1" min="20" max="300" value="55"></label>
+      </div>
+      <h3>Kiểu tóc</h3><div class="seg" id="sHair"></div>
+      <h3>Màu tóc</h3><div class="sw" id="sHc"></div>
+      <h3>Màu da</h3><div class="sw" id="sSk"></div>
+      <h3>Màu áo</h3><div class="sw" id="sOut"></div>
+      <h3>Trang phục</h3><div class="seg" id="sSkirt"></div>
+      <h3>Phụ kiện</h3><div class="seg" id="sAcc"></div>
+      <div class="row" style="margin-top:18px"><button class="btn ghost" id="sCancel">Huỷ</button><button class="btn pri" id="sGo" style="flex:1">Nấu nhân vật!</button></div>
+    </div>
+    <div class="prev"><svg id="sPrev" viewBox="-10 -30 220 290"></svg>
+      <div class="pot" id="pot"><div><svg viewBox="0 0 120 100"><g class="st" stroke="#e63946" stroke-width="4" fill="none" stroke-linecap="round"><path d="M40 30 q-6 -10 0 -20"/><path d="M60 26 q-6 -10 0 -20" style="animation-delay:.2s"/><path d="M80 30 q-6 -10 0 -20" style="animation-delay:.4s"/></g><path d="M18 44 h84 l-8 46 q-2 6 -8 6 h-52 q-6 0 -8 -6 Z" fill="#2667ff"/><rect x="12" y="38" width="96" height="10" rx="5" fill="#1b4fcc"/></svg><span id="potT">Đang nấu nhân vật…</span></div></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="mPhoto"><div class="sheet photo">
+  <h2 style="font-size:28px;margin-bottom:12px">Ảnh chụp cùng nhau</h2>
+  <div id="phImg"><p class="note">Đang rửa ảnh…</p></div>
+  <p class="note" id="phHint"></p>
+  <div class="row" style="margin-top:12px"><button class="btn" id="phClose">Đóng</button><button class="btn blue" id="phDl" style="flex:1">Tải ảnh về</button></div>
+</div></div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Hoàn tác</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:d;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>iso(new Date());
+const fmtD=s=>{const p=String(s).split('-');return `${p[2]}/${p[1]}/${p[0]}`};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().trim();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const L='#3d2c2e';
+const shade=(h,a)=>{h=col(h,'#888888').slice(1);if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h.slice(0,6),16);const f=v=>clamp(v+a,0,255);return '#'+[f(n>>16),f((n>>8)&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+
+const FOODS=[
+{id:'pho',name:'Phở',title:'Anh Phở',vibe:'Chàng trai lịch lãm, nói chuyện nhẹ nhàng, nước dùng trong như tâm hồn.',line:'Hôm nay để anh mời cậu một tô nhé.',kcal:450,skin:'#ffe3cf',hc:'#5a3825',hair:'slick',outfit:'#efe0c2',outfit2:'#6b4f3a',acc:'pho',dish:{t:'bowl',b:'#f2c879',top:['#d98c8c','#ffffff','#52b788']}},
+{id:'bunrieu',name:'Bún riêu',title:'Cô Bún Riêu',vibe:'Cô gái rực rỡ sắc màu: đỏ cà chua, vàng riêu cua, xanh rau sống.',line:'Thêm chút mắm tôm cho đời thêm màu nha!',kcal:420,skin:'#ffe3cf',hc:'#e76f51',hair:'twin',outfit:'#ffbe0b',skirt:1,acc:'rieu',dish:{t:'bowl',b:'#ef6f4c',top:['#e63946','#f4c97a','#52b788']}},
+{id:'bunbo',name:'Bún bò Huế',title:'Tiểu thư Bún Bò',vibe:'Tiểu thư xứ Huế, đài các mà cay nồng, thơm mùi sả.',line:'Cay một chút mới ra phong vị, cậu chịu nổi không?',kcal:500,skin:'#ffe8d6',hc:'#1d1a1a',hair:'long',outfit:'#c1121f',skirt:1,acc:'bunbo',dish:{t:'bowl',b:'#d9402b',top:['#8d5524','#f1dca7','#52b788']}},
+{id:'comtam',name:'Cơm tấm',title:'Anh Cơm Tấm',vibe:'Anh chàng Sài Gòn xởi lởi, sáng trưa chiều tối đều có mặt.',line:'Sườn nướng than đây, ăn cho có sức nha!',kcal:650,skin:'#e8b48f',hc:'#2b2118',hair:'short',outfit:'#f4a261',outfit2:'#264653',acc:'egg',dish:{t:'plate'}},
+{id:'banhmi',name:'Bánh mì',title:'Bé Bánh Mì',vibe:'Cậu nhóc lanh lợi, giòn rụm, lúc nào cũng vội.',line:'Ăn lẹ lẹ còn đi làm nữa nè!',kcal:400,skin:'#f6d0b1',hc:'#3d2c2e',hair:'short',outfit:'#2a9d8f',outfit2:'#e9c46a',acc:'baguette',dish:{t:'baguette'}},
+{id:'goicuon',name:'Gỏi cuốn',title:'Nàng Gỏi Cuốn',vibe:'Cô nàng thanh mát, trong veo, nhẹ nhàng như gió.',line:'Chấm tương đậu phộng là hết ý luôn.',kcal:250,skin:'#fff0e6',hc:'#b5838d',hair:'long',outfit:'#d8f3dc',skirt:1,acc:'shrimp',dish:{t:'rolls'}},
+{id:'banhxeo',name:'Bánh xèo',title:'Chị Bánh Xèo',vibe:'Chị gái miền Tây nói to cười giòn, xèo xèo vui tai.',line:'Cuốn rau cải bẹ xanh đi em, ngon dữ thần!',kcal:520,skin:'#f6d0b1',hc:'#5a3825',hair:'short',outfit:'#ffd60a',skirt:1,acc:'xeo',dish:{t:'crescent'}},
+{id:'miquang',name:'Mì Quảng',title:'Cô Mì Quảng',vibe:'Cô gái xứ Quảng mộc mạc, đội nón lá, ít nước mà đậm đà.',line:'Bẻ bánh tráng vô ăn mới đúng điệu nghe.',kcal:480,skin:'#f1c9a5',hc:'#2b2118',hair:'long',outfit:'#f4a300',skirt:1,acc:'nonla',dish:{t:'bowl',b:'#f2b134',top:['#e9a3a3','#c68b59','#52b788']}},
+{id:'che',name:'Chè ba màu',title:'Bé Chè',vibe:'Em gái ngọt ngào hay làm nũng, nhiều màu như ly chè.',line:'Ăn em xong nhớ uống nước lọc nha!',kcal:300,skin:'#ffe3cf',hc:'#8338ec',hair:'twin',outfit:'#ff99c8',skirt:1,acc:'beads',dish:{t:'che'}},
+{id:'caphe',name:'Cà phê sữa đá',title:'Anh Cà Phê Sữa',vibe:'Anh chàng trầm tính, đeo kính, thức khuya cùng cậu.',line:'Từ từ thôi, nhỏ giọt mới thấm.',kcal:150,skin:'#e8b48f',hc:'#2b2118',hair:'short',outfit:'#6f4e37',outfit2:'#22223b',acc:'glasses',dish:{t:'coffee'}},
+{id:'trasua',name:'Trà sữa',title:'Em Trà Sữa',vibe:'Cô bé lắm chuyện, tóc búi trân châu, gặp là vui.',line:'Hôm nay mình 50% đường thôi nha!',kcal:380,skin:'#ffe3cf',hc:'#a47148',hair:'bun',outfit:'#ddb892',skirt:1,acc:'boba',dish:{t:'boba'}},
+{id:'salad',name:'Salad',title:'Cậu Salad',vibe:'Cậu bạn healthy, đội vương miện lá, lúc nào cũng tươi.',line:'Thêm rau cho bữa ăn nhẹ bụng nè.',kcal:180,skin:'#f6d0b1',hc:'#606c38',hair:'short',outfit:'#80b918',outfit2:'#344e41',acc:'leaf',dish:{t:'bowl',cold:1,b:'#95d5b2',top:['#e63946','#2d6a4f','#ffd166']}},
+{id:'ucga',name:'Ức gà nướng',title:'Anh Ức Gà',vibe:'Anh chàng mê gym, đeo băng đô, nhiều đạm ít béo, lúc nào cũng tràn năng lượng.',line:'Tập xong ăn anh là chuẩn bài luôn!',kcal:280,skin:'#e8b48f',hc:'#2b2118',hair:'short',outfit:'#fb8500',outfit2:'#22223b',acc:'headband',dish:{t:'chicken'}},
+{id:'pizza',name:'Pizza',title:'Cô Pizza',vibe:'Cô nàng nước Ý sôi nổi, phô mai kéo sợi, đi đâu cũng thành tiệc.',line:'Chia nhau mỗi người một miếng nha!',kcal:600,skin:'#ffe3cf',hc:'#c1121f',hair:'long',outfit:'#2a9d8f',skirt:1,acc:'pizza',dish:{t:'pizza'}},
+{id:'burger',name:'Hamburger',title:'Cậu Hamburger',vibe:'Cậu bạn chill chill, nhiều tầng nhiều lớp, hay rủ đi ăn khuya.',line:'Cầm hai tay mà cắn mới đã nè.',kcal:550,skin:'#f6d0b1',hc:'#5a3825',hair:'short',outfit:'#e63946',outfit2:'#264653',acc:'burger',dish:{t:'burger'}},
+{id:'miy',name:'Mì Ý',title:'Quý cô Mì Ý',vibe:'Quý cô tóc xoăn vàng óng như sợi mì, thích sốt cà chua và lá húng.',line:'Cuộn mì bằng nĩa thật xinh nhé.',kcal:600,skin:'#ffe8d6',hc:'#e9c46a',hair:'long',outfit:'#9b2226',skirt:1,acc:'basil',dish:{t:'pasta'}},
+{id:'sushi',name:'Sushi',title:'Cậu Sushi',vibe:'Cậu bạn Nhật gọn gàng, kỷ luật, cột khăn hachimaki.',line:'Một miếng một, chấm chút xì dầu thôi.',kcal:350,skin:'#ffe8d6',hc:'#1d1a1a',hair:'short',outfit:'#22223b',outfit2:'#e63946',acc:'sushi',dish:{t:'sushi'}},
+{id:'hutieu',name:'Hủ tiếu',title:'Anh Hủ Tiếu',vibe:'Anh chàng Sài Gòn đội nón kết, nước lèo ngọt thanh, tôm tươi giòn.',line:'Khô hay nước? Anh chiều hết!',kcal:450,skin:'#e8b48f',hc:'#2b2118',hair:'short',outfit:'#ffffff',outfit2:'#2667ff',acc:'cap',cc:'#2a9d8f',dish:{t:'bowl',b:'#f3dca4',top:['#ff8fa3','#ffffff','#52b788']}},
+{id:'banhcuon',name:'Bánh cuốn',title:'Nàng Bánh Cuốn',vibe:'Thiếu nữ Hà thành mềm mại, mỏng manh, cài hoa trắng.',line:'Chấm nước mắm chua ngọt với chả nhé.',kcal:350,skin:'#fff0e6',hc:'#3d2c2e',hair:'bun',outfit:'#f8f9fa',skirt:1,acc:'flower',fc:'#ffffff',dish:{t:'banhcuon'}},
+{id:'xoi',name:'Xôi',title:'Bé Xôi',vibe:'Bé con tròn trịa ấm áp, quấn lá chuối, ăn là no tới trưa.',line:'Ăn sáng với em là chắc bụng luôn!',kcal:450,skin:'#ffe3cf',hc:'#5a3825',hair:'twin',outfit:'#ffd166',skirt:1,acc:'leafband',dish:{t:'xoi'}},
+{id:'khoailang',name:'Khoai lang',title:'Chị Khoai Lang',vibe:'Chị gái giản dị, chân chất, ngọt bùi và tốt cho bụng.',line:'Bữa phụ nhẹ nhàng có chị lo.',kcal:180,skin:'#e8b48f',hc:'#6d597a',hair:'bun',outfit:'#7b2cbf',skirt:1,acc:'sprout',dish:{t:'potato'}},
+{id:'suachua',name:'Sữa chua',title:'Em Sữa Chua',vibe:'Cô bé trắng trẻo dịu dàng, mát lạnh, hơi chua chua.',line:'Ăn em sau bữa cho dễ tiêu nha.',kcal:120,skin:'#fff0e6',hc:'#d9a441',hair:'long',outfit:'#e0fbfc',skirt:1,acc:'ribbon',rc:'#ffffff',dish:{t:'yogurt'}},
+{id:'traicay',name:'Trái cây',title:'Bé Trái Cây',vibe:'Cô bé tươi tắn nhiều màu, mùa nào thức nấy.',line:'Ăn em vào là da đẹp liền!',kcal:120,skin:'#ffe3cf',hc:'#e76f51',hair:'twin',outfit:'#ff99c8',skirt:1,acc:'cherry',dish:{t:'bowl',cold:1,b:'#fff3e0',top:['#e63946','#ffd166','#80b918']}},
+{id:'comga',name:'Cơm gà',title:'Cô Cơm Gà',vibe:'Cô gái phố Hội vui vẻ, cơm vàng nghệ, có bé gà con ngồi trên đầu.',line:'Gà ta da giòn, cơm dẻo thơm nghe!',kcal:600,skin:'#f6d0b1',hc:'#2b2118',hair:'long',outfit:'#f4a300',skirt:1,acc:'chick',dish:{t:'comga'}}
+];
+const VIBES=['Người bạn mới, còn hơi ngại ngùng.','Bạn bí ẩn, chưa ai biết hết tính cách.','Người bạn vui tính, ngồi cùng là cười.','Bạn hiền lành, ít nói mà ấm áp.'];
+const MEALS=[{k:'sang',n:'Bữa sáng'},{k:'trua',n:'Bữa trưa'},{k:'toi',n:'Bữa tối'},{k:'vat',n:'Ăn vặt'}];
+const HAIRS=[['short','Ngắn'],['long','Dài'],['bun','Búi'],['twin','Hai bím'],['slick','Vuốt']];
+const UACC=[['','Không'],['ribbon','Nơ'],['flower','Kẹp hoa'],['glasses','Kính'],['cap','Mũ lưỡi trai']];
+const HC=['#2b2118','#5a3825','#a0522d','#d9a441','#e76f51','#6d597a'];
+const SKIN=['#ffe3cf','#f6d0b1','#e8b48f','#c98d67','#9c6644'];
+const OUT=['#2667ff','#e63946','#2a9d8f','#f4a261','#9b5de5','#f8f9fa','#22223b'];
+const K='banan-v1';
+const blank=()=>({v:1,profile:null,weights:[],meals:[],photos:[],custom:[],upd:0});
+let S=blank();
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}
+
+/* ---------- chibi ---------- */
+function chibi(c,o={}){
+  const f=clamp(+c.f||0,-.7,1.6),bw=1+f*.6,fx=1+f*.17,tall=clamp(+c.tall||1,.88,1.14);
+  const cx=100,tw=24*bw,hw=28*bw+Math.max(0,f)*16,yt=146,yb=yt+60*tall,R=56*fx,HR=R+7;
+  const sk=col(c.skin,'#ffe3cf'),hc=col(c.hc,'#2b2118'),hd=shade(hc,-22),oc=col(c.outfit,'#2667ff'),o2=col(c.outfit2,shade(oc,-40));
+  const hair=c.hair||'short',S2=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;let g='',post='';
+  const top=`M${cx-HR} 88 A${HR} 60 0 0 1 ${cx+HR} 88`;
+  if(hair==='long')g+=`<path d="${top} C${cx+HR+8} 140 ${cx+HR+6} 178 ${cx+R-4} 198 Q${cx+R-16} 189 ${cx+R-26} 198 L${cx-R+26} 198 Q${cx-R+16} 189 ${cx-R+4} 198 C${cx-HR-6} 178 ${cx-HR-8} 140 ${cx-HR} 88 Z" fill="${hd}" ${S2}/>`;
+  else{
+    if(hair==='twin'){g+=[-1,1].map(s=>`<path d="M${cx+s*(HR-6)} 94 C${cx+s*(HR+30)} 100 ${cx+s*(HR+28)} 162 ${cx+s*(HR+8)} 190 C${cx+s*(HR+12)} 158 ${cx+s*(HR+2)} 124 ${cx+s*(HR-10)} 116 Z" fill="${hc}" ${S2}/>`).join('');post+=[-1,1].map(s=>`<circle cx="${cx+s*(HR+2)}" cy="100" r="7" fill="${c.acc==='beads'?(s<0?'#06d6a0':'#ffd166'):'#ff6b8b'}" ${S2}/>`).join('');}
+    if(hair==='bun')g+=`<circle cx="${cx}" cy="24" r="21" fill="${hc}" ${S2}/><path d="M${cx-12} 12 Q${cx} 6 ${cx+10} 14" stroke="#fff" stroke-width="3" opacity=".3" fill="none" stroke-linecap="round"/>`;
+    g+=`<path d="${top} Q${cx+HR+2} 114 ${cx+R-6} 124 L${cx-R+6} 124 Q${cx-HR-2} 114 ${cx-HR} 88 Z" fill="${hd}" ${S2}/>`;
+  }
+  const lx=13*bw,lw=9*Math.sqrt(bw);
+  g+=[-1,1].map(s=>`<rect x="${cx+s*lx-lw}" y="${yb-8}" width="${lw*2}" height="30" rx="${lw}" fill="${c.skirt?sk:o2}" ${S2}/><ellipse cx="${cx+s*(lx+2)}" cy="${yb+22}" rx="${lw+4}" ry="7" fill="${L}"/>`).join('');
+  if(c.skirt)g+=`<path d="M${cx-tw} ${yt} Q${cx-hw-4} ${yt+30} ${cx-hw-12} ${yb+4} Q${cx} ${yb+14} ${cx+hw+12} ${yb+4} Q${cx+hw+4} ${yt+30} ${cx+tw} ${yt} Z" fill="${oc}" ${S2}/>`;
+  else g+=`<path d="M${cx-hw} ${yb} L${cx+hw} ${yb} L${cx+hw-2} ${yb-16} L${cx-hw+2} ${yb-16} Z" fill="${o2}" ${S2}/><path d="M${cx-tw} ${yt} Q${cx-hw-6} ${yt+34} ${cx-hw} ${yb-10} Q${cx} ${yb-4} ${cx+hw} ${yb-10} Q${cx+hw+6} ${yt+34} ${cx+tw} ${yt} Z" fill="${oc}" ${S2}/>`;
+  if(f>.15)g+=`<ellipse cx="${cx}" cy="${yt+36*tall}" rx="${hw*.62}" ry="${12+f*12}" fill="#fff" opacity=".09"/><path d="M${cx-hw*.5} ${yt+40*tall+f*8} Q${cx} ${yt+52*tall+f*14} ${cx+hw*.5} ${yt+40*tall+f*8}" stroke="${L}" stroke-width="2" opacity=".25" fill="none"/>`;
+  if(c.collar)g+=`<path d="M${cx-16} ${yt-2} Q${cx-14} ${yt+13} ${cx} ${yt+6} Q${cx+14} ${yt+13} ${cx+16} ${yt-2} Z" fill="#fff" ${S2}/>`;
+  const aw=12*Math.sqrt(bw),ay=yt+8;
+  const arm=(x0,x1,y1)=>`<path d="M${x0} ${ay} L${x1} ${y1}" stroke="${L}" stroke-width="${aw+5}" stroke-linecap="round"/><path d="M${x0} ${ay} L${x1} ${y1}" stroke="${oc}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="${x1}" cy="${y1+2}" r="${aw*.58}" fill="${sk}" stroke="${L}" stroke-width="2"/>`;
+  g+=arm(cx-tw+2,cx-tw-12-f*10,yt+46*tall);
+  if(o.wave){const hx=cx+tw+26,hy=yt-28;g+=arm(cx+tw-2,hx,hy)+`<path d="M${hx-3} ${hy-4} l-4 -14 M${hx+3} ${hy-4} l5 -13" stroke="${L}" stroke-width="5" stroke-linecap="round"/><path d="M${hx-3} ${hy-4} l-4 -14 M${hx+3} ${hy-4} l5 -13" stroke="${sk}" stroke-width="2.5" stroke-linecap="round"/>`;}
+  else g+=arm(cx+tw-2,cx+tw+12+f*10,yt+46*tall);
+  g+=`<ellipse cx="${cx}" cy="${yt-2}" rx="15" ry="6" fill="${shade(sk,-30)}"/>`;
+  g+=[-1,1].map(s=>`<circle cx="${cx+s*(R-1)}" cy="104" r="9" fill="${sk}" ${S2}/>`).join('');
+  g+=`<ellipse cx="${cx}" cy="92" rx="${R}" ry="54" fill="${sk}" ${S2}/>`;
+  const ey=103,lash=c.lash??c.skirt;
+  if(o.photo)g+=[-1,1].map(s=>`<path d="M${cx+s*22-9} ${ey+2} Q${cx+s*22} ${ey-10} ${cx+s*22+9} ${ey+2}" stroke="${L}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('');
+  else g+=[-1,1].map(s=>{const x=cx+s*22;return `<ellipse cx="${x}" cy="${ey}" rx="8.5" ry="11" fill="${L}"/><ellipse cx="${x}" cy="${ey+3}" rx="6.2" ry="7.4" fill="${col(c.eye,'#8a5a36')}"/><circle cx="${x+2.6}" cy="${ey-4}" r="3.4" fill="#fff"/><circle cx="${x-2.8}" cy="${ey+5}" r="1.6" fill="#fff"/>`+(lash?`<path d="M${x+s*6} ${ey-8} l${s*5} -4" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>`:'')}).join('');
+  g+=[-1,1].map(s=>`<ellipse cx="${cx+s*35*fx}" cy="118" rx="${9+Math.max(0,f)*6}" ry="${5+Math.max(0,f)*2}" fill="#ff7b8a" opacity=".45"/>`).join('');
+  g+=o.photo?`<path d="M${cx-9} 117 Q${cx} 134 ${cx+9} 117 Z" fill="#c8323e" stroke="${L}" stroke-width="2"/>`:`<path d="M${cx-6} 120 Q${cx} 126 ${cx+6} 120" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(hair==='slick')g+=`<path d="${top} L${cx+HR-1} 116 Q${cx+R-4} 108 ${cx+R-8} 88 Q${cx+R-22} 56 ${cx+8} 58 Q${cx-22} 58 ${cx-R+12} 78 Q${cx-R+4} 96 ${cx-HR+1} 116 Z" fill="${hc}" ${S2}/><path d="M${cx+20} 34 Q${cx-6} 40 ${cx-22} 62 M${cx+38} 40 Q${cx+20} 46 ${cx+12} 58" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  else g+=`<path d="${top} L${cx+HR-1} 122 Q${cx+R-4} 116 ${cx+R-9} 92 Q${cx+R-14} 68 ${cx+28} 60 Q${cx+30} 74 ${cx+14} 84 Q${cx+8} 66 ${cx-2} 58 Q${cx-6} 74 ${cx-20} 84 Q${cx-22} 66 ${cx-30} 60 Q${cx-R+14} 68 ${cx-R+9} 92 Q${cx-R+4} 116 ${cx-HR+1} 122 Z" fill="${hc}" ${S2}/><path d="M${cx-2} 34 Q${cx-6} 48 ${cx-2} 58 M${cx+30} 40 Q${cx+30} 52 ${cx+28} 60 M${cx-32} 42 Q${cx-32} 52 ${cx-30} 60" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="M${cx-38} 46 Q${cx-18} 34 ${cx+6} 37" stroke="#fff" stroke-width="5" opacity=".32" fill="none" stroke-linecap="round"/>`;
+  g+=post+acc(c.acc,{cx,R,HR,yt,tw,hc,oc,c});
+  return g;
+}
+function acc(a,{cx,R,HR,yt,tw,hc,oc,c}){
+  const st=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;
+  const band=(clr,w=9)=>`<path d="M${cx-HR+3} 68 Q${cx} 46 ${cx+HR-3} 68" stroke="${L}" stroke-width="${w+5}" fill="none"/><path d="M${cx-HR+3} 68 Q${cx} 46 ${cx+HR-3} 68" stroke="${clr}" stroke-width="${w}" fill="none"/>`;
+  switch(a){
+  case 'pho':return `<path d="M${cx} ${yt+4} l-15 -8 v16 Z M${cx} ${yt+4} l15 -8 v16 Z" fill="#d62828" ${st}/><circle cx="${cx}" cy="${yt+4}" r="4" fill="#d62828" ${st}/><g transform="translate(${cx+16} 16) rotate(10)"><path d="M-36 0 Q0 34 36 0 Z" fill="#fff" ${st}/><path d="M-30 9 Q0 24 30 9" stroke="#2667ff" stroke-width="3" fill="none"/><ellipse rx="36" ry="7" fill="#f2c879" ${st}/><path d="M6 -2 L28 -30 M14 0 L38 -24" stroke="#8d5524" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="-14" cy="-3" rx="9" ry="4" fill="#52b788"/></g>`;
+  case 'rieu':return [-1,1].map(s=>`<g transform="translate(${cx+s*(R-10)} 58)"><circle r="10" fill="#e63946" ${st}/><path d="M-5 -9 l5 4 l5 -4" stroke="#2d6a4f" stroke-width="3" fill="none"/></g>`).join('')+`<circle cx="${cx-14}" cy="${yt+30}" r="5" fill="#2667ff"/><circle cx="${cx+14}" cy="${yt+44}" r="5" fill="#52b788"/><circle cx="${cx-6}" cy="${yt+60}" r="5" fill="#e63946"/><circle cx="${cx+20}" cy="${yt+68}" r="5" fill="#9b5de5"/>`;
+  case 'bunbo':return `<rect x="${cx-11}" y="${yt-5}" width="22" height="9" rx="3" fill="#ffd166" ${st}/><path d="M${cx+R-30} 50 L${cx+R+4} 2" stroke="${L}" stroke-width="8" stroke-linecap="round"/><path d="M${cx+R-30} 50 L${cx+R+4} 2" stroke="#a7c957" stroke-width="5" stroke-linecap="round"/><path d="M${cx+R-16} 48 q16 -4 20 -24" stroke="${L}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${cx+R-16} 48 q16 -4 20 -24" stroke="#d00000" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="${cx+R-28}" cy="50" r="5" fill="#ffd166" ${st}/>`;
+  case 'egg':return `<path d="M${cx-34} 30 q-8 -22 18 -24 q16 -14 34 0 q26 2 16 24 q-34 10 -68 0Z" fill="#fff" ${st}/><circle cx="${cx-2}" cy="18" r="11" fill="#ffb703" ${st}/><circle cx="${cx-6}" cy="14" r="3" fill="#fff" opacity=".7"/>`;
+  case 'baguette':return `<g transform="translate(${cx} 24) rotate(-14)"><ellipse rx="60" ry="15" fill="#d4a056" ${st}/><path d="M-32 -8 l10 12 M-8 -10 l10 12 M16 -9 l10 12" stroke="#a0662a" stroke-width="3" stroke-linecap="round"/></g><path d="M${cx+50} 8 q8 -10 18 -6" stroke="#52b788" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  case 'shrimp':return `<path d="M${cx-tw-8} ${yt+6} Q${cx} ${yt+44} ${cx+tw+8} ${yt+6}" stroke="#fff" stroke-opacity=".75" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${cx+R-28} 48 a12 12 0 1 1 14 14" stroke="${L}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${cx+R-28} 48 a12 12 0 1 1 14 14" stroke="#ff8fa3" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  case 'xeo':return `<path d="M${cx-46} 34 A46 32 0 0 1 ${cx+46} 34 Z" fill="#ffd166" ${st}/><circle cx="${cx-14}" cy="20" r="4" fill="#c68b59"/><circle cx="${cx+12}" cy="14" r="3" fill="#c68b59"/><circle cx="${cx+22}" cy="26" r="4" fill="#c68b59"/><path d="M${cx+38} 30 q10 -18 24 -14" stroke="#52b788" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  case 'nonla':return `<path d="M${cx-HR-16} 52 L${cx} -14 L${cx+HR+16} 52 Q${cx} 64 ${cx-HR-16} 52 Z" fill="#e9d8a6" ${st}/><path d="M${cx-40} 32 L${cx} 2 L${cx+40} 32" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M${cx-60} 46 Q${cx} 56 ${cx+60} 46" stroke="#c1121f" stroke-width="3" fill="none"/>`;
+  case 'beads':return `<circle cx="${cx-12}" cy="${yt+34}" r="5" fill="#06d6a0"/><circle cx="${cx+10}" cy="${yt+50}" r="5" fill="#ffd166"/><circle cx="${cx-2}" cy="${yt+64}" r="5" fill="#d00000"/>`;
+  case 'glasses':return `<g fill="none" stroke="${L}" stroke-width="3"><circle cx="${cx-22}" cy="103" r="14"/><circle cx="${cx+22}" cy="103" r="14"/><path d="M${cx-8} 101 h16"/></g>`+(c&&c.id==='caphe'?`<ellipse cx="${cx+tw-10}" cy="${yt+14}" rx="6" ry="8" fill="#8b5a2b" ${st}/><path d="M${cx+tw-10} ${yt+7} v14" stroke="${L}" stroke-width="1.5"/>`:'');
+  case 'boba':return [[-8,16],[8,22],[-2,34],[12,8],[-14,28]].map(([x,y])=>`<circle cx="${cx+x}" cy="${y}" r="4.5" fill="#2b2118"/>`).join('')+`<path d="M${cx+14} 4 l10 -22" stroke="#ff99c8" stroke-width="7" stroke-linecap="round"/>`;
+  case 'leaf':return [[-48,50,-50],[-26,30,-25],[0,24,0],[26,30,25],[48,50,50]].map(([x,y,r])=>`<ellipse cx="${cx+x}" cy="${y}" rx="9" ry="17" transform="rotate(${r} ${cx+x} ${y})" fill="${r%50?'#80b918':'#55a630'}" ${st}/>`).join('');
+  case 'star':return `<path transform="translate(${cx+R-14} 54)" d="M0 -13 L4 -4 L13 -4 L6 2 L9 12 L0 6 L-9 12 L-6 2 L-13 -4 L-4 -4 Z" fill="#ffd166" ${st}/>`;
+  case 'ribbon':{const rc=col(c&&c.rc,'#ff6b8b');return `<g transform="translate(${cx+R-16} 40) rotate(18)"><path d="M0 0 L-18 -12 L-16 12 Z M0 0 L18 -12 L16 12 Z" fill="${rc}" ${st}/><circle r="5.5" fill="${rc}" ${st}/></g>`;}
+  case 'flower':{const fc=col(c&&c.fc,'#ffffff');return `<g transform="translate(${cx-R+14} 52)">`+[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-8" rx="6" ry="8" transform="rotate(${r})" fill="${fc}" ${st}/>`).join('')+`<circle r="5" fill="#ffd166" ${st}/></g>`;}
+  case 'cap':{const cc=col(c&&c.cc,oc);return `<path d="M${cx-HR+1} 70 C${cx-HR} 22 ${cx+HR} 22 ${cx+HR-1} 70 Q${cx} 56 ${cx-HR+1} 70 Z" fill="${cc}" ${st}/><path d="M${cx+6} 62 Q${cx+52} 54 ${cx+80} 70 Q${cx+46} 76 ${cx+4} 70 Z" fill="${shade(cc,-35)}" ${st}/><circle cx="${cx}" cy="30" r="4" fill="${shade(cc,-35)}"/>`;}
+  case 'headband':return band('#e63946')+`<path d="M${cx-HR+4} 66 l-12 14 M${cx-HR+4} 66 l-16 4" stroke="#e63946" stroke-width="6" stroke-linecap="round"/>`;
+  case 'pizza':return `<g transform="translate(${cx+12} 16) rotate(-12)"><path d="M-32 -8 L32 -8 L0 32 Z" fill="#ffd166" ${st}/><path d="M-34 -16 L34 -16 L32 -6 L-32 -6 Z" fill="#d4a056" ${st}/><circle cx="-11" cy="2" r="5" fill="#d62828"/><circle cx="9" cy="3" r="5" fill="#d62828"/><circle cx="0" cy="16" r="4" fill="#d62828"/><circle cx="-4" cy="-1" r="2" fill="#52b788"/></g>`;
+  case 'burger':return `<g transform="translate(${cx} 18)"><path d="M-38 0 Q-38 -30 0 -30 Q38 -30 38 0 Z" fill="#e0a458" ${st}/><circle cx="-14" cy="-16" r="2" fill="#fff"/><circle cx="4" cy="-22" r="2" fill="#fff"/><circle cx="18" cy="-12" r="2" fill="#fff"/><path d="M-40 0 Q-30 8 -20 2 Q-10 8 0 2 Q10 8 20 2 Q30 8 40 0" fill="#80b918" ${st}/><rect x="-36" y="4" width="72" height="9" rx="4" fill="#6f3d1f" ${st}/><path d="M-30 13 L30 13 L22 21 L14 13" fill="#ffd166" ${st}/></g>`;
+  case 'basil':return `<g transform="translate(${cx+R-20} 44)"><circle cx="6" cy="6" r="9" fill="#e63946" ${st}/><ellipse cx="-8" cy="-6" rx="7" ry="12" transform="rotate(-40 -8 -6)" fill="#52b788" ${st}/><ellipse cx="10" cy="-10" rx="6" ry="11" transform="rotate(30 10 -10)" fill="#40916c" ${st}/></g>`;
+  case 'sushi':return band('#ffffff',8)+`<circle cx="${cx}" cy="56" r="6" fill="#e63946"/><g transform="translate(${cx-6} 16) rotate(-8)"><rect x="-26" y="-6" width="52" height="16" rx="8" fill="#fff" ${st}/><path d="M-28 -4 Q0 -22 28 -4 Q0 2 -28 -4 Z" fill="#ff8c61" ${st}/><path d="M-12 -10 l6 6 M2 -12 l6 6 M14 -10 l6 6" stroke="#fff" stroke-width="2.5"/></g>`;
+  case 'leafband':return band('#2d6a4f',10)+`<path d="M${cx+HR-6} 64 L${cx+HR+18} 46 L${cx+HR+8} 70 Z" fill="#40916c" ${st}/>`;
+  case 'sprout':return `<path d="M${cx} 30 Q${cx-2} 18 ${cx} 6" stroke="${L}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${cx} 30 Q${cx-2} 18 ${cx} 6" stroke="#52b788" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="${cx-12}" cy="4" rx="12" ry="7" transform="rotate(-20 ${cx-12} 4)" fill="#80b918" ${st}/><ellipse cx="${cx+12}" cy="0" rx="12" ry="7" transform="rotate(20 ${cx+12} 0)" fill="#55a630" ${st}/>`;
+  case 'cherry':return `<path d="M${cx+R-22} 38 Q${cx+R-30} 46 ${cx+R-32} 62 M${cx+R-22} 38 Q${cx+R-14} 48 ${cx+R-12} 64" stroke="#386641" stroke-width="3" fill="none"/><ellipse cx="${cx+R-18}" cy="36" rx="8" ry="4" fill="#52b788"/><circle cx="${cx+R-32}" cy="66" r="8" fill="#d00000" ${st}/><circle cx="${cx+R-12}" cy="68" r="8" fill="#d00000" ${st}/><circle cx="${cx+R-34}" cy="63" r="2.5" fill="#fff" opacity=".7"/>`;
+  case 'chick':return `<g transform="translate(${cx+12} 18)"><ellipse cx="0" cy="0" rx="20" ry="16" fill="#ffd60a" ${st}/><circle cx="-12" cy="-12" r="11" fill="#ffd60a" ${st}/><circle cx="-15" cy="-14" r="2.2" fill="${L}"/><path d="M-24 -11 l-8 2 l8 3 Z" fill="#fb8500" ${st}/><path d="M-12 -23 q2 -8 6 -4 q2 -6 6 -1" fill="#e63946" ${st}/><path d="M8 -4 q8 0 10 6" stroke="${L}" stroke-width="2" fill="none"/></g>`;
+  default:return '';}
+}
+const chibiSVG=(c,o={},vb='-10 -30 220 290')=>`<svg viewBox="${vb}" aria-hidden="true">${chibi(c,o)}</svg>`;
+const face=c=>chibiSVG(c,{},'18 -24 164 164');
+
+/* ---------- dishes ---------- */
+function dishSVG(food,x,y,s=1){
+  const d=food.dish||{t:'custom'},st=`stroke="${L}" stroke-width="2.5"`;let g=`<ellipse cx="0" cy="2" rx="52" ry="8" fill="#000" opacity=".14"/>`;
+  const plate=`<ellipse cx="0" cy="-4" rx="54" ry="12" fill="#fff" ${st}/><ellipse cx="0" cy="-5" rx="40" ry="7" fill="#f1ece6"/>`;
+  const steam=`<g class="steam" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"><path d="M-14 -50 q-5 -6 0 -12"/><path d="M4 -52 q-5 -6 0 -12"/><path d="M20 -50 q-5 -6 0 -12"/></g>`;
+  switch(d.t){
+  case 'bowl':{const t=d.top||[];const stm=d.cold?'':steam;g+=`<path d="M-46 -36 Q-42 0 0 0 Q42 0 46 -36 Z" fill="#fff" ${st}/><path d="M-41 -22 Q0 -10 41 -22" stroke="#2667ff" stroke-width="3.5" fill="none"/><ellipse cx="0" cy="-36" rx="46" ry="11" fill="${col(d.b,'#f2c879')}" ${st}/><ellipse cx="-14" cy="-37" rx="13" ry="4.5" fill="${col(t[0],'#d98c8c')}"/><ellipse cx="12" cy="-35" rx="12" ry="4" fill="${col(t[1],'#fff')}"/><ellipse cx="24" cy="-39" rx="7" ry="3" fill="${col(t[2],'#52b788')}"/><ellipse cx="-28" cy="-34" rx="6" ry="3" fill="${col(t[2],'#52b788')}"/>${stm}`;break;}
+  case 'plate':g+=plate+`<path d="M-36 -8 Q-30 -30 -4 -30 Q14 -30 16 -8 Z" fill="#fffaf0" ${st}/><rect x="2" y="-22" width="36" height="14" rx="6" fill="#9c4a1a" transform="rotate(-10 20 -15)" ${st}/><ellipse cx="-22" cy="-30" rx="15" ry="7" fill="#fff" ${st}/><circle cx="-22" cy="-31" r="5" fill="#ffb703"/><ellipse cx="34" cy="-8" rx="8" ry="4" fill="#80b918"/>`;break;
+  case 'baguette':g+=plate+`<g transform="translate(0 -16) rotate(-8)"><ellipse rx="50" ry="13" fill="#d4a056" ${st}/><path d="M-26 -7 l8 10 M-4 -9 l8 10 M18 -8 l8 10" stroke="#a0662a" stroke-width="3" stroke-linecap="round"/><path d="M-40 4 q14 6 26 0" stroke="#52b788" stroke-width="4" fill="none"/></g>`;break;
+  case 'rolls':g+=plate+[-26,0,26].map(x=>`<rect x="${x-12}" y="-30" width="24" height="24" rx="11" fill="#f4f1ea" fill-opacity=".9" ${st}/><path d="M${x-6} -20 a6 6 0 1 1 7 7" stroke="#ff8fa3" stroke-width="4" fill="none"/><path d="M${x-8} -12 h16" stroke="#52b788" stroke-width="3"/>`).join('');break;
+  case 'crescent':g+=plate+`<path d="M-42 -8 A42 30 0 0 1 42 -8 Z" fill="#ffd166" ${st}/><circle cx="-16" cy="-22" r="4" fill="#c68b59"/><circle cx="10" cy="-28" r="3" fill="#c68b59"/><circle cx="22" cy="-16" r="4" fill="#c68b59"/><ellipse cx="44" cy="-10" rx="12" ry="5" fill="#80b918"/>`;break;
+  case 'che':g+=`<path d="M-22 -64 L22 -64 L16 0 L-16 0 Z" fill="#fff" fill-opacity=".5" ${st}/><path d="M-20 -44 L20 -44 L18 -24 L-18 -24 Z" fill="#06d6a0"/><path d="M-18 -24 L18 -24 L17 -12 L-17 -12 Z" fill="#fff3c4"/><path d="M-17 -12 L17 -12 L16 -2 L-16 -2 Z" fill="#9b2226"/><path d="M-20 -60 L20 -60 L20 -46 L-20 -46 Z" fill="#e0f7fa"/><path d="M10 -84 L4 -50" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/>`;break;
+  case 'coffee':g+=`<path d="M-20 -60 L20 -60 L15 0 L-15 0 Z" fill="#fff" fill-opacity=".45" ${st}/><path d="M-19 -46 L19 -46 L15 -2 L-15 -2 Z" fill="#7f5539"/><path d="M-19 -46 L19 -46 L18 -34 L-18 -34 Z" fill="#ddb892"/><rect x="-12" y="-56" width="11" height="11" fill="#e0fbfc" ${st} transform="rotate(12 -6 -50)"/><path d="M8 -84 L2 -40" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>`;break;
+  case 'boba':g+=`<path d="M-22 -60 L22 -60 L16 0 L-16 0 Z" fill="#ddb892" ${st}/><path d="M-24 -60 Q0 -84 24 -60 Z" fill="#fff" fill-opacity=".6" ${st}/>`+[-9,0,9,-4,5].map((x,i)=>`<circle cx="${x}" cy="${i<3?-8:-17}" r="4.5" fill="#2b2118"/>`).join('')+`<path d="M6 -98 L2 -56" stroke="#ff99c8" stroke-width="8" stroke-linecap="round"/>`;break;
+  case 'chicken':g+=plate+`<g transform="translate(-8 -16) rotate(-8)"><ellipse rx="34" ry="14" fill="#d9a066" ${st}/><path d="M-20 -6 l-8 12 M-6 -10 l-8 18 M8 -10 l-8 18 M22 -6 l-8 12" stroke="#8d5524" stroke-width="3" stroke-linecap="round"/></g>`+[[30,-22],[38,-16],[24,-14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#2d6a4f" ${st}/>`).join('')+`<path d="M31 -10 v8" stroke="#52b788" stroke-width="5"/>`;break;
+  case 'pizza':g+=`<ellipse cx="0" cy="-4" rx="56" ry="13" fill="#b5835a" ${st}/><ellipse cx="0" cy="-10" rx="50" ry="12" fill="#e9a23b" ${st}/><ellipse cx="0" cy="-11" rx="42" ry="9" fill="#ffd166"/>`+[[-22,-12],[0,-8],[20,-13],[-8,-15],[30,-9]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="#d62828"/>`).join('')+`<path d="M-30 -18 L30 -4 M-30 -4 L30 -18" stroke="#c9822b" stroke-width="1.5"/>`;break;
+  case 'burger':g+=plate+`<g transform="translate(0 -8)"><path d="M-30 0 L30 0 Q30 -10 26 -10 L-26 -10 Q-30 -10 -30 0 Z" fill="#e0a458" ${st}/><rect x="-32" y="-20" width="64" height="11" rx="5" fill="#6f3d1f" ${st}/><path d="M-30 -20 L30 -20 L22 -12 L14 -20" fill="#ffd166" ${st}/><path d="M-34 -22 Q-24 -28 -14 -22 Q-4 -28 6 -22 Q16 -28 26 -22 Q32 -26 34 -22" fill="#80b918" ${st}/><path d="M-32 -24 Q-32 -56 0 -56 Q32 -56 32 -24 Z" fill="#e0a458" ${st}/><circle cx="-12" cy="-42" r="2" fill="#fff"/><circle cx="6" cy="-48" r="2" fill="#fff"/><circle cx="16" cy="-36" r="2" fill="#fff"/></g>`;break;
+  case 'pasta':g+=plate+`<ellipse cx="0" cy="-14" rx="34" ry="12" fill="#f4d35e" ${st}/><path d="M-24 -14 q12 -8 24 0 q12 8 22 -2 M-20 -10 q14 6 30 -2 M-14 -18 q10 -6 22 0" stroke="#e9b949" stroke-width="2.5" fill="none"/><ellipse cx="2" cy="-20" rx="16" ry="6" fill="#d62828" ${st}/><ellipse cx="10" cy="-24" rx="5" ry="3" fill="#52b788"/>`;break;
+  case 'sushi':g+=`<rect x="-54" y="-14" width="108" height="14" rx="4" fill="#c98b55" ${st}/>`+[[-30,'#ff8c61'],[0,'#e63946'],[30,'#ff8c61']].map(([x,c2])=>`<rect x="${x-13}" y="-26" width="26" height="13" rx="6" fill="#fff" ${st}/><path d="M${x-15} -24 Q${x} -36 ${x+15} -24 Q${x} -20 ${x-15} -24 Z" fill="${c2}" ${st}/>`).join('')+`<ellipse cx="46" cy="-18" rx="6" ry="4" fill="#90be6d" ${st}/>`;break;
+  case 'banhcuon':g+=plate+[-26,0,26].map(x=>`<rect x="${x-13}" y="-22" width="26" height="15" rx="7" fill="#fbfaf5" ${st}/><path d="M${x-8} -14 h16" stroke="#e8e2d0" stroke-width="2"/>`).join('')+[-30,-10,8,22,34].map((x,i)=>`<circle cx="${x}" cy="${-22-(i%2)*3}" r="2.5" fill="#b5651d"/>`).join('')+`<ellipse cx="44" cy="-10" rx="8" ry="4" fill="#f1dca7" ${st}/>`;break;
+  case 'xoi':g+=`<ellipse cx="0" cy="-4" rx="54" ry="12" fill="#52b788" ${st}/><path d="M-30 -8 Q-28 -40 0 -40 Q28 -40 30 -8 Z" fill="#fffaf0" ${st}/><path d="M-20 -28 Q0 -36 20 -28 Q14 -20 0 -22 Q-12 -20 -20 -28 Z" fill="#ffd166"/>`+[-12,-2,8,16].map((x,i)=>`<circle cx="${x}" cy="${-34+(i%2)*4}" r="2.2" fill="#b5651d"/>`).join('');break;
+  case 'potato':g+=plate+`<g transform="translate(-14 -16) rotate(-15)"><ellipse rx="26" ry="11" fill="#7b2cbf" ${st}/><ellipse cx="22" cy="0" rx="6" ry="9" fill="#ffb347" ${st}/></g><g transform="translate(18 -12) rotate(10)"><ellipse rx="22" ry="10" fill="#9d4edd" ${st}/><ellipse cx="-19" cy="0" rx="5" ry="8" fill="#ffd166" ${st}/></g>`;break;
+  case 'yogurt':g+=`<path d="M-20 -40 L20 -40 L16 0 L-16 0 Z" fill="#ffffff" ${st}/><rect x="-18" y="-28" width="36" height="12" fill="#ff99c8"/><ellipse cx="0" cy="-40" rx="20" ry="5" fill="#fffdf5" ${st}/><path d="M18 -44 Q30 -62 22 -70" stroke="${L}" stroke-width="2.5" fill="#e0e0e0"/><path d="M8 -36 L30 -64" stroke="#adb5bd" stroke-width="4" stroke-linecap="round"/>`;break;
+  case 'comga':g+=plate+`<path d="M-38 -8 Q-34 -32 -8 -32 Q12 -32 14 -8 Z" fill="#ffd60a" ${st}/>`+[[18,-18,10],[32,-14,-12]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-11" y="-7" width="22" height="13" rx="6" fill="#fdf0d5" ${st}/><path d="M-11 -4 h22" stroke="#f4a261" stroke-width="4"/></g>`).join('')+`<ellipse cx="-30" cy="-30" rx="8" ry="4" fill="#52b788"/><circle cx="40" cy="-4" r="4" fill="#e63946"/>`;break;
+  default:g+=plate+`<path d="M-30 -8 Q-28 -40 0 -40 Q28 -40 30 -8 Z" fill="${col(food.outfit,'#f4a261')}" ${st}/><ellipse cx="-8" cy="-30" rx="8" ry="4" fill="#fff" opacity=".5"/>`;}
+  return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+}
+
+/* ---------- data helpers ---------- */
+const allFoods=()=>FOODS.concat(S.custom||[]);
+const food=id=>allFoods().find(f=>f.id===id);
+const sortedW=()=>[...S.weights].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+function kgAt(d){const w=sortedW();let k=null;for(const x of w){if(x.d<=d)k=x.kg;}if(k==null&&w.length)k=w[0].kg;return k??(S.profile?S.profile.kg:55);}
+const latestKg=()=>{const w=sortedW();return w.length?w[w.length-1].kg:(S.profile?S.profile.kg:55)};
+function userLook(kg){const p=S.profile||{h:158,kg:55,hair:'short',hc:HC[0],skin:SKIN[0],outfit:OUT[0],skirt:0};const m=(+p.h||158)/100;const bmi=kg/(m*m);
+  return {skin:p.skin,hc:p.hc,hair:p.hair,outfit:p.outfit,outfit2:shade(col(p.outfit,'#2667ff'),-60),skirt:p.skirt,acc:p.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',cc:'',collar:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+((+p.h||158)-150)/400,.88,1.14)};}
+const bmiOf=kg=>{const m=((S.profile&&+S.profile.h)||158)/100;return kg/(m*m)};
+const mealName=k=>(MEALS.find(m=>m.k===k)||MEALS[3]).n;
+const nm=()=>S.profile&&S.profile.name?S.profile.name:'Cậu';
+const kcalOf=m=>(m.foods||[]).reduce((a,id)=>a+(+((food(id)||{}).kcal)||0),0);
+
+/* ---------- scene ---------- */
+function wrap(t,n){const w=String(t).split(' ');const out=[''];for(const x of w){if((out[out.length-1]+' '+x).trim().length>n)out.push(x);else out[out.length-1]=(out[out.length-1]+' '+x).trim();}return out.slice(0,3);}
+function sceneSVG(meal,opt={}){
+  const p=opt.pfx||'s',photo=!!opt.photo,kg=opt.kg??kgAt(meal?meal.d:state.day);
+  const fs=(meal?meal.foods:[]).map(food).filter(Boolean).slice(0,3),n=fs.length;
+  const pos=n===0?[400]:n===1?[245,555]:n===2?[165,400,635]:[120,307,494,681];
+  const sc=n>=3?1.12:n===2?1.3:1.45;
+  let g=`<defs><pattern id="${p}t" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#fdf3ea"/><path d="M0 0H44V44" fill="none" stroke="#efd9c6" stroke-width="2"/><circle cx="22" cy="22" r="4" fill="#f6dfcc"/></pattern></defs>`;
+  g+=`<rect width="800" height="560" fill="url(#${p}t)"/><rect y="300" width="800" height="16" fill="#e63946"/><rect y="316" width="800" height="100" fill="#f6dccb"/><rect y="410" width="800" height="150" fill="#e8cdb6"/><path d="M0 410H800" stroke="#d3b398" stroke-width="3"/>`;
+  g+=`<g transform="translate(220 18)"><path d="M-90 0 L0 -14 L90 0" stroke="#7a5c48" stroke-width="2" fill="none"/><rect x="-120" y="0" width="240" height="62" rx="10" fill="#c62f3b" stroke="${L}" stroke-width="3"/><text x="0" y="30" text-anchor="middle" font-family="'Baloo 2',Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">QUÁN MĂM MĂM</text><text x="0" y="51" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" fill="#ffe3e5">ngồi xuống ăn cùng nhau</text></g>`;
+  g+=[44,756].map(x=>`<g transform="translate(${x} 0)"><path d="M0 0V40" stroke="#7a5c48" stroke-width="2"/><ellipse cx="0" cy="66" rx="26" ry="30" fill="#ff4d4d" stroke="${L}" stroke-width="3"/><path d="M-14 40h28M-14 92h28" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/><path d="M0 98v18" stroke="#ffd166" stroke-width="3"/></g>`).join('');
+  pos.forEach(x=>{g+=`<g transform="translate(${x} 470)"><path d="M-38 -18 L38 -18 L44 60 L-44 60 Z" fill="#e63946" stroke="${L}" stroke-width="3"/><rect x="-44" y="-26" width="88" height="14" rx="6" fill="#ff5a66" stroke="${L}" stroke-width="3"/><circle cx="0" cy="18" r="10" fill="#c62f3b"/></g>`;});
+  const ppl=[{c:userLook(kg)}].concat(fs.map(f=>({c:f})));
+  ppl.forEach((q,i)=>{const x=pos[i];const y0=372-188*sc;g+=`<g transform="translate(${x-100*sc} ${y0}) scale(${sc})">${chibi(q.c,{photo,wave:photo})}</g>`;});
+  g+=`<rect x="30" y="352" width="740" height="26" rx="10" fill="#c98b55" stroke="${L}" stroke-width="3"/><rect x="44" y="378" width="712" height="12" fill="#a86f3f" stroke="${L}" stroke-width="3"/><rect x="70" y="390" width="18" height="120" fill="#8d5a32" stroke="${L}" stroke-width="3"/><rect x="712" y="390" width="18" height="120" fill="#8d5a32" stroke="${L}" stroke-width="3"/>`;
+  if(n){g+=dishSVG(fs[0],pos[0],360,n>=3?.8:.92)+`<path d="M${pos[0]+44} 354 l40 -16 M${pos[0]+48} 358 l42 -14" stroke="#8d5524" stroke-width="4" stroke-linecap="round"/>`;fs.forEach((f,i)=>{g+=dishSVG(f,pos[i+1],360,n>=3?.8:.92);});}
+  else g+=`<text x="400" y="372" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="15" fill="#fff">Bàn còn trống — mời một người bạn món ăn tới nhé</text>`;
+  if(n&&!opt.noBubble){const f=fs[0];const ls=wrap(photo?'Cười lên nào! Một, hai, ba…':f.line,24);const bw=Math.max(...ls.map(l=>l.length))*8.6+28,bh=ls.length*20+18;
+    let bx=clamp(pos[1]+30*sc,370,790-bw),by=18;g+=`<g><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="16" fill="#fff" stroke="${L}" stroke-width="3"/><path d="M${bx+18} ${by+bh-2} l-4 22 l20 -20" fill="#fff" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><rect x="${bx+10}" y="${by+bh-6}" width="30" height="6" fill="#fff"/>`+ls.map((l,i)=>`<text x="${bx+14}" y="${by+28+i*20}" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="15" fill="${L}">${esc(l)}</text>`).join('')+`</g>`;}
+  const cap=meal?`${mealName(meal.meal)} · ${fmtD(meal.d)} · ${nm()}${n?' & '+fs.map(f=>f.title).join(', '):''}`:`${nm()} · ${fmtD(state.day)}`;
+  g+=`<rect x="20" y="512" width="760" height="36" rx="18" fill="${L}" opacity=".82"/><text x="400" y="536" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="16" font-weight="700" fill="#fff">${esc(cap)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="${esc(cap)}">${g}</svg>`;
+}
+
+/* ---------- state & persistence ---------- */
+const hr=new Date().getHours();
+const state={view:'today',day:today(),sel:null,pick:[],mt:hr<10?'sang':hr<15?'trua':hr<21?'toi':'vat',draft:null};
+let dbRef=null,writing=false,dirty=false,tmr=null;
+function save(){S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(dbRef){clearTimeout(tmr);tmr=setTimeout(flush,700);}}
+async function flush(){if(!dbRef)return;if(writing){dirty=true;return;}writing=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)));$('#sync').textContent='Dữ liệu được lưu riêng trong tài khoản của cậu, mở ở máy khác vẫn thấy.';}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'||e.code==='capability_disabled'))dbRef=null;$('#sync').textContent='Dữ liệu của cậu đang lưu trên trình duyệt này (mở đúng trình duyệt này để xem lại).';}writing=false;if(dirty){dirty=false;flush();}}
+
+/* ---------- render ---------- */
+function renderMe(){const kg=latestKg();$('#me').innerHTML=S.profile?`${chibiSVG(userLook(kg),{},'18 -24 164 164')}<div><b>${esc(nm())}</b><small>${kg.toFixed(1)} kg</small></div><button class="btn" id="editMe">Sửa nhân vật</button>`:`<button class="btn" id="editMe">Tạo nhân vật</button>`;}
+function dayMeals(d){return S.meals.filter(m=>m.d===d).sort((a,b)=>MEALS.findIndex(x=>x.k===a.meal)-MEALS.findIndex(x=>x.k===b.meal)||a.t-b.t);}
+function renderToday(){
+  const d=state.day,t=today();$('#dayT').textContent=d===t?'Hôm nay':d===addDays(t,-1)?'Hôm qua':fmtD(d);$('#dayIn').value=d;$('#nextD').disabled=d>=t;
+  const ms=dayMeals(d);if(!ms.find(m=>m.id===state.sel))state.sel=ms.length?ms[ms.length-1].id:null;
+  const cur=ms.find(m=>m.id===state.sel);
+  $('#scene').innerHTML=sceneSVG(cur,{pfx:'main'});$('#snapB').disabled=!cur;
+  $('#sceneNote').textContent=cur?'Bấm vào một bữa bên dưới để đổi bàn ăn.':'';
+  $('#mealList').innerHTML=ms.length?ms.map(m=>{const fs=m.foods.map(food).filter(Boolean);return `<li class="${m.id===state.sel?'cur':''}"><span class="faces">${fs.map(f=>face(f)).join('')}</span><button class="tx" data-sel="${esc(m.id)}"><b>${mealName(m.meal)}</b><small>${esc(fs.map(f=>f.name).join(', '))} · ~${kcalOf(m)} kcal</small></button><button class="x" data-del="${esc(m.id)}" aria-label="Xoá bữa này">×</button></li>`}).join(''):`<li class="empty" style="display:block">Chưa ghi bữa nào cho ngày này.</li>`;
+  $('#kTot').textContent=`~${ms.reduce((a,m)=>a+kcalOf(m),0)} kcal`;
+  $('#mealType').innerHTML=MEALS.map(m=>`<button data-mt="${m.k}" aria-pressed="${state.mt===m.k}">${m.n}</button>`).join('');
+  const nq=norm(state.q||'');const list=allFoods().filter(f=>!nq||norm(f.name+' '+f.title).includes(nq)||state.pick.includes(f.id));
+  $('#pick').innerHTML=(list.length?'':'<p class="note">Chưa có món này, tạo bạn mới ở bên dưới nhé.</p>')+list.map(f=>`<button data-pick="${esc(f.id)}" aria-pressed="${state.pick.includes(f.id)}">${face(f)}${esc(f.name)}</button>`).join('');
+  $('#serve').disabled=!state.pick.length;$('#serve').textContent=state.pick.length?`Dọn bàn ${mealName(state.mt).toLowerCase()} (${state.pick.length} món)`:'Chọn ít nhất 1 món';
+}
+function renderWeight(){
+  const w=sortedW(),first=w[0],last=w[w.length-1];
+  if(!$('#wD').value)$('#wD').value=today();
+  const ch=first&&last?last.kg-first.kg:0;
+  $('#wStats').innerHTML=`<div><small>Hiện tại</small><b>${last?last.kg.toFixed(1):'—'} kg</b></div><div><small>Thay đổi từ ngày đầu</small><b>${first?(ch>0?'+':'')+ch.toFixed(1):'—'} kg</b></div><div><small>BMI hiện tại</small><b>${last?bmiOf(last.kg).toFixed(1):'—'}</b></div>`;
+  $('#evo').innerHTML=first?`<div>${chibiSVG(userLook(first.kg))}<div class="note">Ngày đầu · ${first.kg.toFixed(1)} kg</div></div><div>${chibiSVG(userLook(last.kg))}<div class="note">Bây giờ · ${last.kg.toFixed(1)} kg</div></div>`:'<p class="note">Chưa có số cân nào.</p>';
+  $('#wList').innerHTML=[...w].reverse().map(x=>`<li><span>${fmtD(x.d)}</span><span><b>${x.kg.toFixed(1)} kg</b><button class="x" data-wdel="${esc(x.d)}" aria-label="Xoá số cân ngày ${fmtD(x.d)}">×</button></span></li>`).join('');
+  drawChart();
+}
+function drawChart(){const s=$('#wchart');if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,w=sortedW();
+  if(w.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">Ghi thêm vài ngày để thấy đường cân nặng</text>`;return;}
+  const tt=w.map(x=>new Date(x.d).getTime()),t0=tt[0],t1=tt[tt.length-1]||t0+1,ks=w.map(x=>x.kg);let lo=Math.min(...ks),hi=Math.max(...ks);if(hi-lo<2){lo-=1;hi+=1;}
+  const pl=44,pr=16,pt=16,pb=30,X=t=>pl+(t-t0)/Math.max(1,t1-t0)*(W-pl-pr),Y=k=>pt+(hi-k)/(hi-lo)*(H-pt-pb);
+  const ticks=[lo,(lo+hi)/2,hi];const pts=w.map((x,i)=>[X(tt[i]),Y(x.kg)]);
+  s.innerHTML=ticks.map(k=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)" stroke-width="1.5"/><text x="${pl-8}" y="${Y(k)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${k.toFixed(1)}</text>`).join('')+
+  `<path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`+
+  pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${w.length>40?2.5:4.5}" fill="var(--card)" stroke="var(--red)" stroke-width="2.5"><title>${fmtD(w[i].d)}: ${w[i].kg.toFixed(1)} kg</title></circle>`).join('')+
+  `<text x="${pl}" y="${H-8}" font-size="12" fill="var(--mut)">${fmtD(w[0].d)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mut)">${fmtD(w[w.length-1].d)}</text>`;}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe($('#wchart'));
+function lvl(n){return n>=7?'Tri kỷ':n>=3?'Bạn thân':n>=1?'Mới quen':'Chưa gặp'}
+function renderFriends(){const cnt={};S.meals.forEach(m=>m.foods.forEach(id=>cnt[id]=(cnt[id]||0)+1));
+  $('#fr').innerHTML=allFoods().map(f=>{const c=cnt[f.id]||0;return `<div class="fcard">${chibiSVG(f)}<div><h3>${esc(f.title)}</h3><p>${esc(f.vibe)}</p><span class="tag">${esc(f.name)}</span><span class="tag">~${+f.kcal||0} kcal</span><span class="tag">${lvl(c)} · ${c} bữa</span><div class="row" style="margin-top:8px"><button class="btn" data-invite="${esc(f.id)}">Mời ngồi cùng</button>${f.id.startsWith('c_')?`<button class="x" data-fdel="${esc(f.id)}" aria-label="Xoá bạn ${esc(f.name)}">×</button>`:''}</div></div></div>`}).join('');}
+function renderAlbum(){const ph=[...S.photos].sort((a,b)=>b.t-a.t);
+  $('#album').innerHTML=ph.length?ph.map((x,i)=>`<div><button class="pol" style="--r:${[-2,1.5,-1,2][i%4]}deg" data-ph="${esc(x.id)}">${sceneSVG(x.meal,{photo:true,kg:x.kg,pfx:'a'+i,noBubble:true})}<span class="cap"><span>${fmtD(x.meal.d)}</span><span>${x.kg.toFixed(1)} kg</span></span></button><button class="x" data-phdel="${esc(x.id)}" aria-label="Xoá ảnh">×</button></div>`).join(''):`<div class="empty">Chưa có tấm ảnh nào. Dọn một bàn ăn rồi bấm “Chụp ảnh cùng nhau” nhé.</div>`;}
+function renderAll(){renderMe();renderToday();renderWeight();renderFriends();renderAlbum();}
+
+/* ---------- setup ---------- */
+function openSetup(){const p=S.profile;state.draft=p?{...p,kg:latestKg()}:{name:'',h:158,kg:55,hair:'long',hc:HC[0],skin:SKIN[0],outfit:OUT[1],skirt:1,acc:'ribbon'};
+  const d=state.draft;$('#sN').value=d.name||'';$('#sH').value=d.h;$('#sW').value=d.kg;$('#sCancel').style.display=p?'':'none';$('#sGo').textContent=p?'Lưu nhân vật':'Nấu nhân vật!';drawSetup();$('#mSetup').classList.add('on');}
+function drawSetup(){const d=state.draft;
+  $('#sHair').innerHTML=HAIRS.map(([k,n])=>`<button data-sh="${k}" aria-pressed="${d.hair===k}">${n}</button>`).join('');
+  const sw=(id,arr,key,lab)=>$(id).innerHTML=arr.map(c=>`<button data-k="${key}" data-c="${c}" style="background:${c}" aria-pressed="${d[key]===c}" aria-label="${lab} ${c}"></button>`).join('');
+  sw('#sHc',HC,'hc','Màu tóc');sw('#sSk',SKIN,'skin','Màu da');sw('#sOut',OUT,'outfit','Màu áo');
+  $('#sSkirt').innerHTML=[[1,'Váy'],[0,'Áo & quần']].map(([v,n])=>`<button data-sk="${v}" aria-pressed="${+d.skirt===v}">${n}</button>`).join('');
+  $('#sAcc').innerHTML=UACC.map(([v,n])=>`<button data-ua="${v}" aria-pressed="${(d.acc||'')===v}">${n}</button>`).join('');
+  const h=clamp(+$('#sH').value||158,100,220),kg=clamp(+$('#sW').value||55,20,300),bmi=kg/((h/100)**2);
+  $('#sPrev').innerHTML=chibi({skin:d.skin,hc:d.hc,hair:d.hair,outfit:d.outfit,outfit2:shade(d.outfit,-60),skirt:d.skirt,acc:d.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',collar:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+(h-150)/400,.88,1.14)});}
+$('#mSetup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=state.draft;
+  if(b.dataset.sh){d.hair=b.dataset.sh;drawSetup();}else if(b.dataset.k){d[b.dataset.k]=b.dataset.c;drawSetup();}else if(b.dataset.sk!=null){d.skirt=+b.dataset.sk;drawSetup();}else if(b.dataset.ua!=null){d.acc=b.dataset.ua;drawSetup();}});
+['#sH','#sW'].forEach(s=>$(s).addEventListener('input',drawSetup));
+$('#sCancel').addEventListener('click',()=>$('#mSetup').classList.remove('on'));
+$('#sGo').addEventListener('click',()=>{const d=state.draft;const h=+$('#sH').value,kg=+$('#sW').value;
+  if(!(h>=100&&h<=220)||!(kg>=20&&kg<=300)){$('#potT').textContent='';toast('Kiểm tra lại chiều cao (100–220 cm) và cân nặng (20–300 kg) nhé.');return;}
+  const fresh=!S.profile;S.profile={name:$('#sN').value.trim().slice(0,20),h,kg:fresh?kg:(S.profile.kg),hair:d.hair,hc:d.hc,skin:d.skin,outfit:d.outfit,skirt:+d.skirt,acc:UACC.some(x=>x[0]===d.acc)?d.acc:''};
+  const t=today(),ex=S.weights.find(w=>w.d===t);if(fresh||Math.abs(kg-latestKg())>.001){if(ex)ex.kg=kg;else S.weights.push({d:t,kg});}
+  save();$('#pot').classList.add('on');$('#potT').textContent=fresh?'Đang nấu nhân vật…':'Đang chỉnh lại…';
+  setTimeout(()=>{$('#pot').classList.remove('on');$('#mSetup').classList.remove('on');renderAll();if(fresh)toast(`Xong! Chào ${nm()} — giờ mời một bạn món ăn ngồi cùng nhé.`);},fresh?1400:500);});
+
+/* ---------- events ---------- */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;state.view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+state.view));if(state.view==='weight')drawChart();});
+$('#me').addEventListener('click',e=>{if(e.target.closest('#editMe'))openSetup();});
+$('#prevD').addEventListener('click',()=>{state.day=addDays(state.day,-1);state.sel=null;renderToday();});
+$('#nextD').addEventListener('click',()=>{if(state.day<today()){state.day=addDays(state.day,1);state.sel=null;renderToday();}});
+$('#dayIn').addEventListener('change',e=>{if(e.target.value&&e.target.value<=today()){state.day=e.target.value;state.sel=null;renderToday();}});
+$('#v-today').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mt){state.mt=b.dataset.mt;renderToday();}
+  else if(b.dataset.pick){const id=b.dataset.pick,i=state.pick.indexOf(id);if(i>=0)state.pick.splice(i,1);else if(state.pick.length<3)state.pick.push(id);else toast('Bàn chỉ đủ chỗ cho 3 bạn thôi nè.');renderToday();}
+  else if(b.dataset.sel){state.sel=b.dataset.sel;renderToday();}
+  else if(b.dataset.del){const i=S.meals.findIndex(m=>m.id===b.dataset.del);if(i<0)return;const [m]=S.meals.splice(i,1);save();renderAll();toast('Đã xoá bữa ăn.',()=>{S.meals.push(m);save();renderAll();});}});
+$('#q').addEventListener('input',e=>{state.q=e.target.value;renderToday();const q=$('#q');});
+$('#serve').addEventListener('click',()=>{if(!S.profile){openSetup();return;}if(!state.pick.length)return;const m={id:uid(),d:state.day,meal:state.mt,foods:[...state.pick],t:Date.now()};S.meals.push(m);state.sel=m.id;state.pick=[];save();renderAll();$('#stage').scrollIntoView({behavior:'smooth',block:'start'});});
+$('#cAdd').addEventListener('click',()=>{const n=$('#cName').value.trim().slice(0,30);if(!n){toast('Nhập tên món trước nhé.');return;}
+  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;const id='c_'+uid();
+  S.custom.push({id,name:n,title:'Bạn '+n,vibe:VIBES[h%VIBES.length],line:'Rất vui được ngồi cùng bàn với cậu!',kcal:clamp(Math.round(+$('#cKcal').value||400),0,3000),skin:SKIN[h%SKIN.length],hc:HC[(h>>3)%HC.length],hair:HAIRS[(h>>5)%HAIRS.length][0],outfit:OUT[(h>>7)%OUT.length],skirt:(h>>9)%2,acc:'star',dish:{t:'custom'}});
+  if(state.pick.length<3)state.pick.push(id);$('#cName').value='';$('#cKcal').value='';save();renderAll();toast(`Chào bạn mới: ${n}!`);});
+$('#wSave').addEventListener('click',()=>{const d=$('#wD').value,kg=Math.round(+$('#wK').value*10)/10;if(!d||d>today()||!(kg>=20&&kg<=300)){toast('Nhập ngày (không quá hôm nay) và số cân từ 20–300 kg nhé.');return;}
+  const before=latestKg();const ex=S.weights.find(w=>w.d===d);if(ex)ex.kg=kg;else S.weights.push({d,kg});save();$('#wK').value='';renderAll();
+  const diff=latestKg()-before;toast(Math.abs(diff)<.05?'Đã lưu. Nhân vật giữ dáng như cũ.':diff>0?'Đã lưu. Nhân vật tròn lên một chút.':'Đã lưu. Nhân vật thon gọn hơn một chút.');});
+$('#wList').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const i=S.weights.findIndex(w=>w.d===b.dataset.wdel);if(i<0)return;const [w]=S.weights.splice(i,1);save();renderAll();toast('Đã xoá số cân.',()=>{S.weights.push(w);save();renderAll();});});
+$('#fr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.invite){if(!state.pick.includes(b.dataset.invite)){if(state.pick.length>=3)state.pick.shift();state.pick.push(b.dataset.invite);}document.querySelector('nav [data-v=today]').click();renderToday();}
+  if(b.dataset.fdel){const i=S.custom.findIndex(f=>f.id===b.dataset.fdel);if(i<0)return;if(S.meals.some(m=>m.foods.includes(b.dataset.fdel))){toast('Bạn này đã từng ngồi cùng bàn, nên giữ lại để nhật ký không bị trống.');return;}S.custom.splice(i,1);state.pick=state.pick.filter(x=>x!==b.dataset.fdel);save();renderAll();}});
+
+/* ---------- photo ---------- */
+let lastBlob=null,lastName='';
+function toPNG(svg){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));img.onload=()=>{const W=1600,H=1240,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.drawImage(img,40,40,1520,1064);x.fillStyle='#3d2c2e';x.font='700 44px "Baloo 2", Arial, sans-serif';x.textAlign='center';x.fillText('Măm Măm · nhật ký ăn uống',W/2,1180);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(),'image/png');};img.onerror=()=>{URL.revokeObjectURL(url);rej();};img.src=url;});}
+async function showPhoto(ph){$('#mPhoto').classList.add('on');$('#phImg').innerHTML='<p class="note">Đang rửa ảnh…</p>';$('#phHint').textContent='';lastBlob=null;
+  try{lastBlob=await toPNG(sceneSVG(ph.meal,{photo:true,kg:ph.kg,pfx:'png',noBubble:true}));lastName=`mam-mam-${ph.meal.d}.png`;const u=URL.createObjectURL(lastBlob);$('#phImg').innerHTML=`<img alt="Ảnh chụp ở bàn ăn" src="${u}">`;}
+  catch(e){$('#phImg').innerHTML=sceneSVG(ph.meal,{photo:true,kg:ph.kg,pfx:'png2',noBubble:true});}
+  $('#phDl').style.display=lastBlob?'':'none';$('#phHint').textContent='Trên điện thoại cũng có thể nhấn giữ vào ảnh để lưu.';}
+$('#snapB').addEventListener('click',()=>{const m=S.meals.find(x=>x.id===state.sel);if(!m)return;const b=$('#snapB');b.disabled=true;let n=3;const ct=$('#count');
+  $('#scene').innerHTML=sceneSVG(m,{pfx:'main',photo:true});ct.textContent=n;
+  const iv=setInterval(()=>{n--;if(n>0){ct.textContent=n;return;}clearInterval(iv);ct.textContent='';const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+    const ph={id:uid(),t:Date.now(),kg:kgAt(m.d),meal:{d:m.d,meal:m.meal,foods:[...m.foods]}};S.photos.push(ph);save();renderAlbum();
+    setTimeout(()=>{renderToday();showPhoto(ph);},450);},700);});
+$('#album').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ph){const ph=S.photos.find(x=>x.id===b.dataset.ph);if(ph)showPhoto(ph);}
+  if(b.dataset.phdel){const i=S.photos.findIndex(x=>x.id===b.dataset.phdel);if(i<0)return;const [p]=S.photos.splice(i,1);save();renderAlbum();toast('Đã xoá ảnh.',()=>{S.photos.push(p);save();renderAlbum();});}});
+$('#phClose').addEventListener('click',()=>$('#mPhoto').classList.remove('on'));
+$('#phDl').addEventListener('click',async()=>{try{if(!lastBlob)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=lastName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}catch(e){$('#phHint').textContent='Chưa tải được — nhấn giữ (hoặc chuột phải) vào ảnh để lưu.';}});
+
+/* ---------- toast, backup ---------- */
+let tt=null,undoFn=null;
+function toast(msg,undo){$('#toastT').textContent=msg;undoFn=undo||null;$('#toastU').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3200);}
+$('#toastU').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on');});
+$('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Đã sao chép dữ liệu.');}catch(e){$('#impT').value=JSON.stringify(S);toast('Dữ liệu đã hiện trong ô bên dưới, cậu tự sao chép nhé.');}});
+$('#imp').addEventListener('click',()=>{try{const d=JSON.parse($('#impT').value);if(!d||typeof d!=='object'||!Array.isArray(d.meals))throw 0;S=Object.assign(blank(),d);save();$('#impT').value='';renderAll();toast('Đã nhập dữ liệu.');}catch(e){toast('Dữ liệu dán vào không đúng định dạng.');}});
+
+renderAll();
+if(!S.profile)openSetup();
+
+(async()=>{try{if(!window.claude||!claude.use){$('#sync').textContent='Dữ liệu đang lưu trên trình duyệt này.';return;}
+  const db=await claude.use('db'),u=await claude.use('user');if(!db||!u){$('#sync').textContent='Dữ liệu đang lưu trên trình duyệt này.';return;}
+  const id=await u.id();if(!id){$('#sync').textContent='Đăng nhập để lưu dữ liệu vào tài khoản.';return;}
+  const ref=db.doc('data/users/'+id+'/state');const to=setTimeout(()=>{$('#sync').textContent='Chưa kết nối được, tạm lưu trên trình duyệt này.';},10000);
+  const snap=await ref.get();clearTimeout(to);dbRef=ref;
+  const d=snap.exists?snap.data():null;
+  if(d&&(+d.upd||0)>(+S.upd||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}renderAll();if(S.profile&&!state.draft)$('#mSetup').classList.remove('on');if(S.profile)$('#mSetup').classList.remove('on');}
+  else if(S.upd)flush();
+  $('#sync').textContent='Dữ liệu được lưu riêng trong tài khoản của cậu, mở ở máy khác vẫn thấy.';
+}catch(e){$('#sync').textContent='Dữ liệu đang lưu trên trình duyệt này.';}})();
+}
+</script>
+</body>
+</html>
