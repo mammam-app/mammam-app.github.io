@@ -491,13 +491,16 @@ function renderAll(){renderMe();renderToday();renderWeight();renderFriends();ren
 /* ---------- setup ---------- */
 function openSetup(){const p=S.profile;state.draft=p?{...p,kg:latestKg()}:{name:'',h:158,kg:55,hair:'long',hc:HC[0],skin:SKIN[0],outfit:OUT[1],skirt:1,acc:'ribbon',sex:'f'};
   const d=state.draft;$('#sN').value=d.name||'';$('#sH').value=d.h;$('#sW').value=d.kg;$('#sCancel').style.display=p?'':'none';$('#sGo').textContent=p?'Lưu nhân vật':'Nấu nhân vật!';drawSetup();$('#mSetup').classList.add('on');}
-function drawSetup(){const d=state.draft;
+const HAIR_BY={f:['short','long','bun','twin','side'],m:['short','side','slick','spiky','buzz']};
+const ACC_BY={f:['','ribbon','flower','glasses','cap','headphones'],m:['','glasses','cap','tie','headphones']};
+function fitSex(d){const sx=d.sex==='m'?'m':'f';if(!HAIR_BY[sx].includes(d.hair))d.hair=sx==='m'?'side':'long';if(!ACC_BY[sx].includes(d.acc||''))d.acc='';if(sx==='m')d.skirt=0;return sx;}
+function drawSetup(){const d=state.draft;const sx=fitSex(d);
   $('#sSex').innerHTML=[['f','Nữ'],['m','Nam']].map(([v,n])=>`<button data-sx="${v}" aria-pressed="${(d.sex||'f')===v}">${n}</button>`).join('');
-  $('#sHair').innerHTML=HAIRS.map(([k,n])=>`<button data-sh="${k}" aria-pressed="${d.hair===k}">${n}</button>`).join('');
+  $('#sHair').innerHTML=HAIRS.filter(([k])=>HAIR_BY[sx].includes(k)).map(([k,n])=>`<button data-sh="${k}" aria-pressed="${d.hair===k}">${n}</button>`).join('');
   const sw=(id,arr,key,lab)=>$(id).innerHTML=arr.map(c=>`<button data-k="${key}" data-c="${c}" style="background:${c}" aria-pressed="${d[key]===c}" aria-label="${lab} ${c}"></button>`).join('');
   sw('#sHc',HC,'hc','Màu tóc');sw('#sSk',SKIN,'skin','Màu da');sw('#sOut',OUT,'outfit','Màu áo');
-  $('#sSkirt').innerHTML=[[1,'Váy'],[0,'Áo & quần']].map(([v,n])=>`<button data-sk="${v}" aria-pressed="${+d.skirt===v}">${n}</button>`).join('');
-  $('#sAcc').innerHTML=UACC.map(([v,n])=>`<button data-ua="${v}" aria-pressed="${(d.acc||'')===v}">${n}</button>`).join('');
+  $('#sSkirt').innerHTML=(sx==='m'?[[0,'Áo & quần']]:[[1,'Váy'],[0,'Áo & quần']]).map(([v,n])=>`<button data-sk="${v}" aria-pressed="${+d.skirt===v}">${n}</button>`).join('');
+  $('#sAcc').innerHTML=UACC.filter(([v])=>ACC_BY[sx].includes(v)).map(([v,n])=>`<button data-ua="${v}" aria-pressed="${(d.acc||'')===v}">${n}</button>`).join('');
   const h=clamp(+$('#sH').value||158,100,220),kg=clamp(+$('#sW').value||55,20,300),bmi=kg/((h/100)**2);
   $('#sPrev').innerHTML=chibi({skin:d.skin,hc:d.hc,hair:d.hair,outfit:d.outfit,outfit2:shade(d.outfit,-60),skirt:d.skirt,acc:d.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',hpc:'#2667ff',collar:1,male:d.sex==='m'?1:0,lash:d.sex==='m'?0:d.skirt,brow:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+(h-150)/400,.88,1.14)});}
 $('#mSetup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=state.draft;
