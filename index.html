@@ -218,6 +218,7 @@ textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
         <label class="f" style="flex:1 1 90px">Chiều cao (cm)<input type="number" id="sH" min="100" max="220" value="158"></label>
         <label class="f" style="flex:1 1 90px">Cân nặng (kg)<input type="number" id="sW" step="0.1" min="20" max="300" value="55"></label>
       </div>
+      <h3>Nhân vật</h3><div class="seg" id="sSex"></div>
       <h3>Kiểu tóc</h3><div class="seg" id="sHair"></div>
       <h3>Màu tóc</h3><div class="sw" id="sHc"></div>
       <h3>Màu da</h3><div class="sw" id="sSk"></div>
@@ -285,8 +286,8 @@ const FOODS=[
 ];
 const VIBES=['Người bạn mới, còn hơi ngại ngùng.','Bạn bí ẩn, chưa ai biết hết tính cách.','Người bạn vui tính, ngồi cùng là cười.','Bạn hiền lành, ít nói mà ấm áp.'];
 const MEALS=[{k:'sang',n:'Bữa sáng'},{k:'trua',n:'Bữa trưa'},{k:'toi',n:'Bữa tối'},{k:'vat',n:'Ăn vặt'}];
-const HAIRS=[['short','Ngắn'],['long','Dài'],['bun','Búi'],['twin','Hai bím'],['slick','Vuốt']];
-const UACC=[['','Không'],['ribbon','Nơ'],['flower','Kẹp hoa'],['glasses','Kính'],['cap','Mũ lưỡi trai']];
+const HAIRS=[['short','Ngắn'],['long','Dài'],['bun','Búi'],['twin','Hai bím'],['slick','Vuốt'],['side','Rẽ ngôi'],['spiky','Dựng'],['buzz','Đầu đinh']];
+const UACC=[['','Không'],['ribbon','Nơ'],['flower','Kẹp hoa'],['glasses','Kính'],['cap','Mũ lưỡi trai'],['tie','Cà vạt'],['headphones','Tai nghe']];
 const HC=['#2b2118','#5a3825','#a0522d','#d9a441','#e76f51','#6d597a'];
 const SKIN=['#ffe3cf','#f6d0b1','#e8b48f','#c98d67','#9c6644'];
 const OUT=['#2667ff','#e63946','#2a9d8f','#f4a261','#9b5de5','#f8f9fa','#22223b'];
@@ -298,7 +299,7 @@ try{const r=localStorage.getItem(K);if(r)S=Object.assign(blank(),JSON.parse(r));
 /* ---------- chibi ---------- */
 function chibi(c,o={}){
   const f=clamp(+c.f||0,-.7,1.6),bw=1+f*.6,fx=1+f*.17,tall=clamp(+c.tall||1,.88,1.14);
-  const cx=100,tw=24*bw,hw=28*bw+Math.max(0,f)*16,yt=146,yb=yt+60*tall,R=56*fx,HR=R+7;
+  const cx=100,tw=24*bw*(c.male?1.1:1),hw=28*bw+Math.max(0,f)*16,yt=146,yb=yt+60*tall,R=56*fx,HR=R+7;
   const sk=col(c.skin,'#ffe3cf'),hc=col(c.hc,'#2b2118'),hd=shade(hc,-22),oc=col(c.outfit,'#2667ff'),o2=col(c.outfit2,shade(oc,-40));
   const hair=c.hair||'short',S2=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;let g='',post='';
   const top=`M${cx-HR} 88 A${HR} 60 0 0 1 ${cx+HR} 88`;
@@ -306,14 +307,14 @@ function chibi(c,o={}){
   else{
     if(hair==='twin'){g+=[-1,1].map(s=>`<path d="M${cx+s*(HR-6)} 94 C${cx+s*(HR+30)} 100 ${cx+s*(HR+28)} 162 ${cx+s*(HR+8)} 190 C${cx+s*(HR+12)} 158 ${cx+s*(HR+2)} 124 ${cx+s*(HR-10)} 116 Z" fill="${hc}" ${S2}/>`).join('');post+=[-1,1].map(s=>`<circle cx="${cx+s*(HR+2)}" cy="100" r="7" fill="${c.acc==='beads'?(s<0?'#06d6a0':'#ffd166'):'#ff6b8b'}" ${S2}/>`).join('');}
     if(hair==='bun')g+=`<circle cx="${cx}" cy="24" r="21" fill="${hc}" ${S2}/><path d="M${cx-12} 12 Q${cx} 6 ${cx+10} 14" stroke="#fff" stroke-width="3" opacity=".3" fill="none" stroke-linecap="round"/>`;
-    g+=`<path d="${top} Q${cx+HR+2} 114 ${cx+R-6} 124 L${cx-R+6} 124 Q${cx-HR-2} 114 ${cx-HR} 88 Z" fill="${hd}" ${S2}/>`;
+    if(hair!=='buzz')g+=`<path d="${top} Q${cx+HR+2} 114 ${cx+R-6} 124 L${cx-R+6} 124 Q${cx-HR-2} 114 ${cx-HR} 88 Z" fill="${hd}" ${S2}/>`;
   }
   const lx=13*bw,lw=9*Math.sqrt(bw);
   g+=[-1,1].map(s=>`<rect x="${cx+s*lx-lw}" y="${yb-8}" width="${lw*2}" height="30" rx="${lw}" fill="${c.skirt?sk:o2}" ${S2}/><ellipse cx="${cx+s*(lx+2)}" cy="${yb+22}" rx="${lw+4}" ry="7" fill="${L}"/>`).join('');
   if(c.skirt)g+=`<path d="M${cx-tw} ${yt} Q${cx-hw-4} ${yt+30} ${cx-hw-12} ${yb+4} Q${cx} ${yb+14} ${cx+hw+12} ${yb+4} Q${cx+hw+4} ${yt+30} ${cx+tw} ${yt} Z" fill="${oc}" ${S2}/>`;
   else g+=`<path d="M${cx-hw} ${yb} L${cx+hw} ${yb} L${cx+hw-2} ${yb-16} L${cx-hw+2} ${yb-16} Z" fill="${o2}" ${S2}/><path d="M${cx-tw} ${yt} Q${cx-hw-6} ${yt+34} ${cx-hw} ${yb-10} Q${cx} ${yb-4} ${cx+hw} ${yb-10} Q${cx+hw+6} ${yt+34} ${cx+tw} ${yt} Z" fill="${oc}" ${S2}/>`;
   if(f>.15)g+=`<ellipse cx="${cx}" cy="${yt+36*tall}" rx="${hw*.62}" ry="${12+f*12}" fill="#fff" opacity=".09"/><path d="M${cx-hw*.5} ${yt+40*tall+f*8} Q${cx} ${yt+52*tall+f*14} ${cx+hw*.5} ${yt+40*tall+f*8}" stroke="${L}" stroke-width="2" opacity=".25" fill="none"/>`;
-  if(c.collar)g+=`<path d="M${cx-16} ${yt-2} Q${cx-14} ${yt+13} ${cx} ${yt+6} Q${cx+14} ${yt+13} ${cx+16} ${yt-2} Z" fill="#fff" ${S2}/>`;
+  if(c.collar)g+=c.male?`<path d="M${cx-17} ${yt-3} L${cx-6} ${yt+14} L${cx} ${yt+3} Z M${cx+17} ${yt-3} L${cx+6} ${yt+14} L${cx} ${yt+3} Z" fill="#fff" ${S2}/>`:`<path d="M${cx-16} ${yt-2} Q${cx-14} ${yt+13} ${cx} ${yt+6} Q${cx+14} ${yt+13} ${cx+16} ${yt-2} Z" fill="#fff" ${S2}/>`;
   const aw=12*Math.sqrt(bw),ay=yt+8;
   const arm=(x0,x1,y1)=>`<path d="M${x0} ${ay} L${x1} ${y1}" stroke="${L}" stroke-width="${aw+5}" stroke-linecap="round"/><path d="M${x0} ${ay} L${x1} ${y1}" stroke="${oc}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="${x1}" cy="${y1+2}" r="${aw*.58}" fill="${sk}" stroke="${L}" stroke-width="2"/>`;
   g+=arm(cx-tw+2,cx-tw-12-f*10,yt+46*tall);
@@ -327,9 +328,13 @@ function chibi(c,o={}){
   else g+=[-1,1].map(s=>{const x=cx+s*22;return `<ellipse cx="${x}" cy="${ey}" rx="8.5" ry="11" fill="${L}"/><ellipse cx="${x}" cy="${ey+3}" rx="6.2" ry="7.4" fill="${col(c.eye,'#8a5a36')}"/><circle cx="${x+2.6}" cy="${ey-4}" r="3.4" fill="#fff"/><circle cx="${x-2.8}" cy="${ey+5}" r="1.6" fill="#fff"/>`+(lash?`<path d="M${x+s*6} ${ey-8} l${s*5} -4" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>`:'')}).join('');
   g+=[-1,1].map(s=>`<ellipse cx="${cx+s*35*fx}" cy="118" rx="${9+Math.max(0,f)*6}" ry="${5+Math.max(0,f)*2}" fill="#ff7b8a" opacity=".45"/>`).join('');
   g+=o.photo?`<path d="M${cx-9} 117 Q${cx} 134 ${cx+9} 117 Z" fill="#c8323e" stroke="${L}" stroke-width="2"/>`:`<path d="M${cx-6} 120 Q${cx} 126 ${cx+6} 120" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if(hair==='slick')g+=`<path d="${top} L${cx+HR-1} 116 Q${cx+R-4} 108 ${cx+R-8} 88 Q${cx+R-22} 56 ${cx+8} 58 Q${cx-22} 58 ${cx-R+12} 78 Q${cx-R+4} 96 ${cx-HR+1} 116 Z" fill="${hc}" ${S2}/><path d="M${cx+20} 34 Q${cx-6} 40 ${cx-22} 62 M${cx+38} 40 Q${cx+20} 46 ${cx+12} 58" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  if(c.brow&&['slick','spiky','side','buzz'].includes(hair))g+=[-1,1].map(s=>`<path d="M${cx+s*22-9} 87 Q${cx+s*22} ${c.male?82:83} ${cx+s*22+9} 87" stroke="${shade(hc,-30)}" stroke-width="${c.male?4.5:3}" fill="none" stroke-linecap="round"/>`).join('');
+  if(hair==='spiky')g+=`<path d="M${cx-HR} 100 L${cx-HR-8} 72 L${cx-HR+6} 66 L${cx-R+2} 38 L${cx-30} 42 L${cx-26} 10 L${cx-8} 32 L${cx+4} 2 L${cx+18} 30 L${cx+36} 10 L${cx+38} 40 L${cx+R+2} 36 L${cx+R-4} 62 L${cx+HR+8} 68 L${cx+HR} 100 L${cx+HR-1} 116 Q${cx+R-4} 108 ${cx+R-8} 88 Q${cx+R-16} 68 ${cx+22} 64 L${cx+12} 76 L${cx+4} 64 L${cx-8} 76 L${cx-16} 64 Q${cx-R+14} 68 ${cx-R+8} 88 Q${cx-R+4} 108 ${cx-HR+1} 116 Z" fill="${hc}" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${cx-8} 32 L${cx-4} 52 M${cx+18} 30 L${cx+14} 50" stroke="${hd}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if(hair==='side')g+=`<path d="${top} L${cx+HR-1} 114 Q${cx+R-4} 106 ${cx+R-8} 86 Q${cx+R-10} 70 ${cx+R-22} 68 Q${cx+12} 72 ${cx-12} 58 Q${cx-30} 66 ${cx-R+10} 84 Q${cx-R+4} 100 ${cx-HR+1} 114 Z" fill="${hc}" ${S2}/><path d="M${cx-16} 32 Q${cx-18} 46 ${cx-12} 58 M${cx+8} 36 Q${cx+20} 52 ${cx+30} 64" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  else if(hair==='buzz')g+=`<path d="M${cx-R-3} 94 A${R+3} 58 0 0 1 ${cx+R+3} 94 L${cx+R-1} 108 Q${cx+R-8} 88 ${cx+R-14} 72 Q${cx} 58 ${cx-R+14} 72 Q${cx-R+8} 88 ${cx-R+1} 108 Z" fill="${hc}" ${S2}/>`+[[-30,48],[-10,42],[12,44],[32,52],[-20,60],[22,62],[0,54]].map(([x,y])=>`<circle cx="${cx+x}" cy="${y}" r="1.6" fill="${hd}"/>`).join('');
+  else if(hair==='slick')g+=`<path d="${top} L${cx+HR-1} 116 Q${cx+R-4} 108 ${cx+R-8} 88 Q${cx+R-22} 56 ${cx+8} 58 Q${cx-22} 58 ${cx-R+12} 78 Q${cx-R+4} 96 ${cx-HR+1} 116 Z" fill="${hc}" ${S2}/><path d="M${cx+20} 34 Q${cx-6} 40 ${cx-22} 62 M${cx+38} 40 Q${cx+20} 46 ${cx+12} 58" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
   else g+=`<path d="${top} L${cx+HR-1} 122 Q${cx+R-4} 116 ${cx+R-9} 92 Q${cx+R-14} 68 ${cx+28} 60 Q${cx+30} 74 ${cx+14} 84 Q${cx+8} 66 ${cx-2} 58 Q${cx-6} 74 ${cx-20} 84 Q${cx-22} 66 ${cx-30} 60 Q${cx-R+14} 68 ${cx-R+9} 92 Q${cx-R+4} 116 ${cx-HR+1} 122 Z" fill="${hc}" ${S2}/><path d="M${cx-2} 34 Q${cx-6} 48 ${cx-2} 58 M${cx+30} 40 Q${cx+30} 52 ${cx+28} 60 M${cx-32} 42 Q${cx-32} 52 ${cx-30} 60" stroke="${hd}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  g+=`<path d="M${cx-38} 46 Q${cx-18} 34 ${cx+6} 37" stroke="#fff" stroke-width="5" opacity=".32" fill="none" stroke-linecap="round"/>`;
+  if(hair!=='buzz')g+=`<path d="M${cx-38} 46 Q${cx-18} 34 ${cx+6} 37" stroke="#fff" stroke-width="5" opacity=".32" fill="none" stroke-linecap="round"/>`;
   g+=post+acc(c.acc,{cx,R,HR,yt,tw,hc,oc,c});
   return g;
 }
@@ -361,6 +366,8 @@ function acc(a,{cx,R,HR,yt,tw,hc,oc,c}){
   case 'leafband':return band('#2d6a4f',10)+`<path d="M${cx+HR-6} 64 L${cx+HR+18} 46 L${cx+HR+8} 70 Z" fill="#40916c" ${st}/>`;
   case 'sprout':return `<path d="M${cx} 30 Q${cx-2} 18 ${cx} 6" stroke="${L}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${cx} 30 Q${cx-2} 18 ${cx} 6" stroke="#52b788" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="${cx-12}" cy="4" rx="12" ry="7" transform="rotate(-20 ${cx-12} 4)" fill="#80b918" ${st}/><ellipse cx="${cx+12}" cy="0" rx="12" ry="7" transform="rotate(20 ${cx+12} 0)" fill="#55a630" ${st}/>`;
   case 'cherry':return `<path d="M${cx+R-22} 38 Q${cx+R-30} 46 ${cx+R-32} 62 M${cx+R-22} 38 Q${cx+R-14} 48 ${cx+R-12} 64" stroke="#386641" stroke-width="3" fill="none"/><ellipse cx="${cx+R-18}" cy="36" rx="8" ry="4" fill="#52b788"/><circle cx="${cx+R-32}" cy="66" r="8" fill="#d00000" ${st}/><circle cx="${cx+R-12}" cy="68" r="8" fill="#d00000" ${st}/><circle cx="${cx+R-34}" cy="63" r="2.5" fill="#fff" opacity=".7"/>`;
+  case 'tie':return `<path d="M${cx} ${yt+4} l-7 -5 h14 Z" fill="#c1121f" ${st}/><path d="M${cx-4} ${yt+4} L${cx-7} ${yt+36} L${cx} ${yt+44} L${cx+7} ${yt+36} L${cx+4} ${yt+4} Z" fill="#e63946" ${st}/>`;
+  case 'headphones':return `<path d="M${cx-HR-3} 100 Q${cx-HR-2} 12 ${cx} 14 Q${cx+HR+2} 12 ${cx+HR+3} 100" stroke="${L}" stroke-width="12" fill="none"/><path d="M${cx-HR-3} 100 Q${cx-HR-2} 12 ${cx} 14 Q${cx+HR+2} 12 ${cx+HR+3} 100" stroke="#2b2d42" stroke-width="8" fill="none"/>`+[-1,1].map(s=>`<rect x="${cx+s*(HR+3)-10}" y="88" width="20" height="32" rx="9" fill="${col(c&&c.hpc,'#2667ff')}" ${st}/>`).join('');
   case 'chick':return `<g transform="translate(${cx+12} 18)"><ellipse cx="0" cy="0" rx="20" ry="16" fill="#ffd60a" ${st}/><circle cx="-12" cy="-12" r="11" fill="#ffd60a" ${st}/><circle cx="-15" cy="-14" r="2.2" fill="${L}"/><path d="M-24 -11 l-8 2 l8 3 Z" fill="#fb8500" ${st}/><path d="M-12 -23 q2 -8 6 -4 q2 -6 6 -1" fill="#e63946" ${st}/><path d="M8 -4 q8 0 10 6" stroke="${L}" stroke-width="2" fill="none"/></g>`;
   default:return '';}
 }
@@ -402,7 +409,7 @@ const sortedW=()=>[...S.weights].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 function kgAt(d){const w=sortedW();let k=null;for(const x of w){if(x.d<=d)k=x.kg;}if(k==null&&w.length)k=w[0].kg;return k??(S.profile?S.profile.kg:55);}
 const latestKg=()=>{const w=sortedW();return w.length?w[w.length-1].kg:(S.profile?S.profile.kg:55)};
 function userLook(kg){const p=S.profile||{h:158,kg:55,hair:'short',hc:HC[0],skin:SKIN[0],outfit:OUT[0],skirt:0};const m=(+p.h||158)/100;const bmi=kg/(m*m);
-  return {skin:p.skin,hc:p.hc,hair:p.hair,outfit:p.outfit,outfit2:shade(col(p.outfit,'#2667ff'),-60),skirt:p.skirt,acc:p.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',cc:'',collar:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+((+p.h||158)-150)/400,.88,1.14)};}
+  return {skin:p.skin,hc:p.hc,hair:p.hair,outfit:p.outfit,outfit2:shade(col(p.outfit,'#2667ff'),-60),skirt:p.skirt,acc:p.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',cc:'',hpc:'#2667ff',collar:1,male:p.sex==='m'?1:0,lash:p.sex==='m'?0:p.skirt,brow:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+((+p.h||158)-150)/400,.88,1.14)};}
 const bmiOf=kg=>{const m=((S.profile&&+S.profile.h)||158)/100;return kg/(m*m)};
 const mealName=k=>(MEALS.find(m=>m.k===k)||MEALS[3]).n;
 const nm=()=>S.profile&&S.profile.name?S.profile.name:'Cậu';
@@ -482,23 +489,24 @@ function renderAlbum(){const ph=[...S.photos].sort((a,b)=>b.t-a.t);
 function renderAll(){renderMe();renderToday();renderWeight();renderFriends();renderAlbum();}
 
 /* ---------- setup ---------- */
-function openSetup(){const p=S.profile;state.draft=p?{...p,kg:latestKg()}:{name:'',h:158,kg:55,hair:'long',hc:HC[0],skin:SKIN[0],outfit:OUT[1],skirt:1,acc:'ribbon'};
+function openSetup(){const p=S.profile;state.draft=p?{...p,kg:latestKg()}:{name:'',h:158,kg:55,hair:'long',hc:HC[0],skin:SKIN[0],outfit:OUT[1],skirt:1,acc:'ribbon',sex:'f'};
   const d=state.draft;$('#sN').value=d.name||'';$('#sH').value=d.h;$('#sW').value=d.kg;$('#sCancel').style.display=p?'':'none';$('#sGo').textContent=p?'Lưu nhân vật':'Nấu nhân vật!';drawSetup();$('#mSetup').classList.add('on');}
 function drawSetup(){const d=state.draft;
+  $('#sSex').innerHTML=[['f','Nữ'],['m','Nam']].map(([v,n])=>`<button data-sx="${v}" aria-pressed="${(d.sex||'f')===v}">${n}</button>`).join('');
   $('#sHair').innerHTML=HAIRS.map(([k,n])=>`<button data-sh="${k}" aria-pressed="${d.hair===k}">${n}</button>`).join('');
   const sw=(id,arr,key,lab)=>$(id).innerHTML=arr.map(c=>`<button data-k="${key}" data-c="${c}" style="background:${c}" aria-pressed="${d[key]===c}" aria-label="${lab} ${c}"></button>`).join('');
   sw('#sHc',HC,'hc','Màu tóc');sw('#sSk',SKIN,'skin','Màu da');sw('#sOut',OUT,'outfit','Màu áo');
   $('#sSkirt').innerHTML=[[1,'Váy'],[0,'Áo & quần']].map(([v,n])=>`<button data-sk="${v}" aria-pressed="${+d.skirt===v}">${n}</button>`).join('');
   $('#sAcc').innerHTML=UACC.map(([v,n])=>`<button data-ua="${v}" aria-pressed="${(d.acc||'')===v}">${n}</button>`).join('');
   const h=clamp(+$('#sH').value||158,100,220),kg=clamp(+$('#sW').value||55,20,300),bmi=kg/((h/100)**2);
-  $('#sPrev').innerHTML=chibi({skin:d.skin,hc:d.hc,hair:d.hair,outfit:d.outfit,outfit2:shade(d.outfit,-60),skirt:d.skirt,acc:d.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',collar:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+(h-150)/400,.88,1.14)});}
+  $('#sPrev').innerHTML=chibi({skin:d.skin,hc:d.hc,hair:d.hair,outfit:d.outfit,outfit2:shade(d.outfit,-60),skirt:d.skirt,acc:d.acc||'',rc:'#ff6b8b',fc:'#ffb3c6',hpc:'#2667ff',collar:1,male:d.sex==='m'?1:0,lash:d.sex==='m'?0:d.skirt,brow:1,f:clamp((bmi-21)/5,-.7,1.6),tall:clamp(.92+(h-150)/400,.88,1.14)});}
 $('#mSetup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=state.draft;
-  if(b.dataset.sh){d.hair=b.dataset.sh;drawSetup();}else if(b.dataset.k){d[b.dataset.k]=b.dataset.c;drawSetup();}else if(b.dataset.sk!=null){d.skirt=+b.dataset.sk;drawSetup();}else if(b.dataset.ua!=null){d.acc=b.dataset.ua;drawSetup();}});
+  if(b.dataset.sh){d.hair=b.dataset.sh;drawSetup();}else if(b.dataset.k){d[b.dataset.k]=b.dataset.c;drawSetup();}else if(b.dataset.sk!=null){d.skirt=+b.dataset.sk;drawSetup();}else if(b.dataset.ua!=null){d.acc=b.dataset.ua;drawSetup();}else if(b.dataset.sx){if(d.sex!==b.dataset.sx){d.sex=b.dataset.sx;Object.assign(d,d.sex==='m'?{hair:'side',skirt:0,acc:'',outfit:OUT[0]}:{hair:'long',skirt:1,acc:'ribbon',outfit:OUT[1]});}drawSetup();}});
 ['#sH','#sW'].forEach(s=>$(s).addEventListener('input',drawSetup));
 $('#sCancel').addEventListener('click',()=>$('#mSetup').classList.remove('on'));
 $('#sGo').addEventListener('click',()=>{const d=state.draft;const h=+$('#sH').value,kg=+$('#sW').value;
   if(!(h>=100&&h<=220)||!(kg>=20&&kg<=300)){$('#potT').textContent='';toast('Kiểm tra lại chiều cao (100–220 cm) và cân nặng (20–300 kg) nhé.');return;}
-  const fresh=!S.profile;S.profile={name:$('#sN').value.trim().slice(0,20),h,kg:fresh?kg:(S.profile.kg),hair:d.hair,hc:d.hc,skin:d.skin,outfit:d.outfit,skirt:+d.skirt,acc:UACC.some(x=>x[0]===d.acc)?d.acc:''};
+  const fresh=!S.profile;S.profile={name:$('#sN').value.trim().slice(0,20),h,kg:fresh?kg:(S.profile.kg),hair:d.hair,hc:d.hc,skin:d.skin,outfit:d.outfit,skirt:+d.skirt,sex:d.sex==='m'?'m':'f',acc:UACC.some(x=>x[0]===d.acc)?d.acc:''};
   const t=today(),ex=S.weights.find(w=>w.d===t);if(fresh||Math.abs(kg-latestKg())>.001){if(ex)ex.kg=kg;else S.weights.push({d:t,kg});}
   save();$('#pot').classList.add('on');$('#potT').textContent=fresh?'Đang nấu nhân vật…':'Đang chỉnh lại…';
   setTimeout(()=>{$('#pot').classList.remove('on');$('#mSetup').classList.remove('on');renderAll();if(fresh)toast(`Xong! Chào ${nm()} — giờ mời một bạn món ăn ngồi cùng nhé.`);},fresh?1400:500);});
